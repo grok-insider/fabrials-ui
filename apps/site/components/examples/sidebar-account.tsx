@@ -110,7 +110,6 @@ export const sidebarAccountExamples: ExampleSet = {
   </SidebarAccount>
 </SidebarFooter>`,
       render: () => <AccountMenu />,
-      align: "start",
     },
     {
       id: "app",
@@ -133,7 +132,6 @@ export const sidebarAccountExamples: ExampleSet = {
   </SidebarInset>
 </SidebarProvider>`,
       render: () => <SidebarApp />,
-      align: "start",
     },
   ],
 };

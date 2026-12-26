@@ -190,7 +190,6 @@ export const providerCardExamples: ExampleSet = {
           <ProviderCard {...FIXED} provider={COPILOT} />
         </Cards>
       ),
-      align: "start",
     },
     {
       id: "unknown",
@@ -210,7 +209,6 @@ export const providerCardExamples: ExampleSet = {
           <ProviderCard {...FIXED} provider={CODEX} />
         </Cards>
       ),
-      align: "start",
     },
     {
       id: "credits",
@@ -225,7 +223,6 @@ export const providerCardExamples: ExampleSet = {
           <ProviderCard {...FIXED} provider={{ ...GROK, resetInventory: CREDITS }} />
         </Cards>
       ),
-      align: "start",
     },
     {
       id: "parts",
@@ -281,7 +278,6 @@ import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, Car
           </Card>
         </Cards>
       ),
-      align: "start",
     },
     {
       id: "spanish",
@@ -320,7 +316,6 @@ const accounts: FabrialsLabels["accounts"] = {
           </LabelsProvider>
         </div>
       ),
-      align: "start",
     },
   ],
 };

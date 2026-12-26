@@ -196,7 +196,6 @@ export const statExamples: ExampleSet = {
           <Stat delta="−1.8%" hint="vs last 7 days" label="Tokens" trend="down" unit="M" value="92.4" />
         </StatGroup>
       ),
-      align: "start",
     },
     {
       id: "trend",
@@ -306,7 +305,6 @@ export const tableExamples: ExampleSet = {
           </Table>
         </div>
       ),
-      align: "start",
     },
     {
       id: "selected",
@@ -323,7 +321,6 @@ export const tableExamples: ExampleSet = {
           <ChosenSenders />
         </div>
       ),
-      align: "start",
     },
   ],
 };

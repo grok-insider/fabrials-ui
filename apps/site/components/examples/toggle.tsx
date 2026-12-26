@@ -29,7 +29,6 @@ export const toggleExamples: ExampleSet = {
   <Bookmark aria-hidden /> Saved
 </Toggle>`,
       render: () => <BookmarkToggle />,
-      align: "start",
     },
     {
       id: "looks",
@@ -56,7 +55,6 @@ export const toggleExamples: ExampleSet = {
           </Toggle>
         </div>
       ),
-      align: "start",
     },
   ],
 };

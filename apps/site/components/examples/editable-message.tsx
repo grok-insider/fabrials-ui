@@ -5,6 +5,7 @@ import { ChatMessage, EditableMessage, EditMessageAction, MessageActions } from 
 import type { ExampleSet } from "./types";
 
 const SENT = "Ship the reading measure with the release.";
+const column = { display: "grid", inlineSize: "min(100%, 34rem)" } as const;
 
 function Editor({ fail = false }: { fail?: boolean }) {
   const [text, setText] = useState(SENT);
@@ -64,8 +65,11 @@ export const editableMessageExamples: ExampleSet = {
     {message.text}
   </ChatMessage>
 )}`,
-      render: () => <Editor />,
-      align: "start",
+      render: () => (
+        <div style={column}>
+          <Editor />
+        </div>
+      ),
     },
     {
       id: "refused",
@@ -76,8 +80,11 @@ export const editableMessageExamples: ExampleSet = {
   const answer = await api.edit(message.id, next);
   if (!answer.ok) throw new Error(answer.reason);
 }}`,
-      render: () => <Editor fail />,
-      align: "start",
+      render: () => (
+        <div style={column}>
+          <Editor fail />
+        </div>
+      ),
     },
   ],
 };

@@ -89,7 +89,6 @@ export const tabsExamples: ExampleSet = {
           <TabsContent value="accounts">Usage grouped by account.</TabsContent>
         </Tabs>
       ),
-      align: "start",
     },
     {
       id: "segmented",
@@ -130,7 +129,6 @@ export const tabsExamples: ExampleSet = {
           <TabsContent value="privacy">What leaves this device.</TabsContent>
         </Tabs>
       ),
-      align: "start",
     },
   ],
 };
@@ -164,7 +162,6 @@ export const accordionExamples: ExampleSet = {
           </AccordionItem>
         </Accordion>
       ),
-      align: "start",
     },
     {
       id: "tools",
@@ -190,7 +187,6 @@ export const accordionExamples: ExampleSet = {
           </Disclosure>
         </div>
       ),
-      align: "start",
     },
   ],
 };
@@ -490,7 +486,6 @@ export const itemExamples: ExampleSet = {
           ))}
         </ItemGroup>
       ),
-      align: "start",
     },
     {
       id: "states",
@@ -524,7 +519,6 @@ export const itemExamples: ExampleSet = {
           </Item>
         </ItemGroup>
       ),
-      align: "start",
     },
   ],
 };

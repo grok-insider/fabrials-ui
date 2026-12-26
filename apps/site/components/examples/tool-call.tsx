@@ -124,7 +124,6 @@ export function Command({
           ))}
         </div>
       ),
-      align: "start",
     },
     {
       id: "ask",
@@ -137,7 +136,6 @@ export function Command({
           <ToolCall actions={answers()} input={COMMAND} name="run_command" state="approval" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "payload",
@@ -157,7 +155,6 @@ export function Command({
           />
         </div>
       ),
-      align: "start",
     },
     {
       id: "failed",
@@ -186,7 +183,6 @@ export function Command({
           />
         </div>
       ),
-      align: "start",
     },
   ],
 };

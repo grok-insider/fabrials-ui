@@ -102,7 +102,6 @@ export function Research({ phase }: { phase: SearchPhase }) {
           <ReasoningDisclosure durationSeconds={4}>Chose the copy in batches: the rename takes a lock the app cannot wait for.</ReasoningDisclosure>
         </div>
       ),
-      align: "start",
     },
     {
       id: "phases",
@@ -119,7 +118,6 @@ export function Research({ phase }: { phase: SearchPhase }) {
           <SearchStepsDisclosure phase="done" sourceCount={5} steps={QUERIES} />
         </div>
       ),
-      align: "start",
     },
     {
       id: "steps",
@@ -137,7 +135,6 @@ export function Research({ phase }: { phase: SearchPhase }) {
           <SearchStepsDisclosure defaultOpen phase="done" sourceCount={5} steps={QUERIES} />
         </div>
       ),
-      align: "start",
     },
     {
       id: "generic",
@@ -156,7 +153,6 @@ export function Research({ phase }: { phase: SearchPhase }) {
           </ActivityDisclosure>
         </div>
       ),
-      align: "start",
     },
   ],
 };

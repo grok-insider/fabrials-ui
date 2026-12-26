@@ -37,7 +37,6 @@ export const editableTextExamples: ExampleSet = {
   }}
 />`,
       render: () => <RenameTitle />,
-      align: "start",
     },
     {
       id: "keys",
@@ -46,7 +45,6 @@ export const editableTextExamples: ExampleSet = {
         '`startOn="doubleClick"` (or `click`) opens the field from the text. With no pencil beside it the text is a tab stop too, and Enter, Space or F2 opens it. Enter saves, Escape cancels and stops there, so a sheet around it stays open; leaving the field saves.',
       code: `<EditableText value={title} onCommit={save} startOn="doubleClick" />`,
       render: () => <DoubleClickTitle />,
-      align: "start",
     },
   ],
 };

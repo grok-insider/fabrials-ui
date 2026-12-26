@@ -103,7 +103,6 @@ export const ditherCanvasExamples: ExampleSet = {
           <DitherCanvas cell={3} paint={SKETCH} ramp={RAMP} />
         </div>
       ),
-      align: "start",
     },
     {
       id: "source",
@@ -112,7 +111,6 @@ export const ditherCanvasExamples: ExampleSet = {
         "`source` takes a picture or its address, and the canvas stays invisible until it arrives. `fit` fills the box or fits in it. A picture that cannot be read, from another site without CORS, leaves the plain surface and calls `onError` once.",
       code: `<DitherCanvas ramp={ramp} source={photo} fit="contain" mode="channels" onError={(reason) => say(reason)} />`,
       render: () => <SourceCanvas />,
-      align: "start",
     },
   ],
 };

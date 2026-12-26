@@ -58,7 +58,6 @@ export const composerSelectExamples: ExampleSet = {
   value={effort}
 />`,
       render: () => <PickKey />,
-      align: "center",
     },
     {
       id: "menu",
@@ -76,7 +75,6 @@ export const composerSelectExamples: ExampleSet = {
   <DropdownMenuItem>Clear the conversation</DropdownMenuItem>
 </ComposerMenu>`,
       render: () => <MenuKey />,
-      align: "center",
     },
   ],
 };

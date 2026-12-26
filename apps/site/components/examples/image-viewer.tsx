@@ -54,7 +54,6 @@ export const imageViewerExamples: ExampleSet = {
           </div>
         </ImageViewerProvider>
       ),
-      align: "start",
     },
     {
       id: "gallery",
@@ -71,7 +70,6 @@ export const imageViewerExamples: ExampleSet = {
           </div>
         </ImageViewerProvider>
       ),
-      align: "start",
     },
   ],
 };

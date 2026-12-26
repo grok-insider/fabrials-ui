@@ -61,7 +61,6 @@ export function Notes() {
           ))}
         </div>
       ),
-      align: "start",
     },
     {
       id: "title",
@@ -86,7 +85,6 @@ export function Notes() {
           </MarkdownCallout>
         </div>
       ),
-      align: "start",
     },
     {
       id: "host-markup",
@@ -95,7 +93,6 @@ export function Notes() {
         "No React needed: the classes and data-kind are the whole contract, and aria-label is how that markup names itself when the title is not an id on the page.",
       code: HOST_MARKUP,
       render: () => <div dangerouslySetInnerHTML={{ __html: HOST_MARKUP }} />,
-      align: "start",
     },
   ],
 };

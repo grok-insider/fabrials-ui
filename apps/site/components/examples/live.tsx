@@ -144,8 +144,8 @@ function Transcript() {
     return () => window.clearTimeout(timer);
   }, [done, version]);
   return (
-    <div style={{ ...column, inlineSize: "100%" }}>
-      <p style={{ margin: 0, minBlockSize: "2lh", inlineSize: "100%", maxInlineSize: "22rem" }}>
+    <div style={{ ...column, inlineSize: "min(100%, 22rem)" }}>
+      <p style={{ margin: 0, minBlockSize: "2lh" }}>
         <LiveText {...HEARD[version]!} done={done} />
       </p>
       <Button onClick={() => setVersion(0)} size="sm" variant="outline">
@@ -304,7 +304,6 @@ export function Note({
   />
 </p>`,
       render: () => <Transcript />,
-      align: "start",
     },
     {
       id: "meter",
@@ -437,7 +436,6 @@ export function Message({
         "The microphone, the browser asking for it, a voice being heard, its words being worked out, and a failure, which says what happened beside the key. Pressing it again tries again. In a composer the key opens into the room its row has left, so nothing else moves; where the sentence does not fit it is cut, and it stays whole in the tooltip, in the live region and in `onError`.",
       code: `<VoiceInputButton onRecorded={transcribe} onTranscript={insert} />`,
       render: () => <VoiceStates />,
-      align: "start",
     },
     {
       id: "recorder",

@@ -308,7 +308,6 @@ export const statusDotExamples: ExampleSet = {
           <StatusDot label="Configured, not verified" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "small",
@@ -456,7 +455,6 @@ export function StaleObservation() {
           </Alert>
         </div>
       ),
-      align: "start",
     },
     {
       id: "action",
@@ -483,7 +481,6 @@ export function StaleObservation() {
           </Alert>
         </div>
       ),
-      align: "start",
     },
     {
       id: "retry",
@@ -499,7 +496,6 @@ export function StaleObservation() {
           <RetryAlert />
         </div>
       ),
-      align: "start",
     },
   ],
 };
@@ -531,7 +527,6 @@ export const statePanelExamples: ExampleSet = {
           />
         </div>
       ),
-      align: "start",
     },
     {
       id: "error",
@@ -557,7 +552,6 @@ export const statePanelExamples: ExampleSet = {
           />
         </div>
       ),
-      align: "start",
     },
     {
       id: "sizes",
@@ -574,7 +568,6 @@ export const statePanelExamples: ExampleSet = {
           <StatePanel state="loading" title="Loading folders" variant="inline" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "children",
@@ -589,7 +582,6 @@ export const statePanelExamples: ExampleSet = {
           <SuggestionChips />
         </div>
       ),
-      align: "start",
     },
   ],
 };

@@ -135,7 +135,6 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
   );
 }`,
       render: () => <Answer fading />,
-      align: "start",
     },
     {
       id: "streaming",
@@ -218,7 +217,6 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
           </ChatMessage>
         </div>
       ),
-      align: "start",
     },
     {
       id: "failed",
@@ -249,7 +247,6 @@ export function Answer({ text, done }: { text: string; done: boolean }) {
           </ChatMessage>
         </div>
       ),
-      align: "start",
     },
   ],
 };

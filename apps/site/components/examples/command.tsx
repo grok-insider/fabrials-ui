@@ -76,7 +76,7 @@ function People() {
 function Reasons() {
   const [said, setSaid] = useState("Nothing chosen yet.");
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start", inlineSize: "100%" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 26rem)" }}>
       <Command label="Act on a message" style={frame}>
         <CommandInput placeholder="Act on a message" />
         <CommandList>
@@ -161,7 +161,6 @@ const { people, searching } = usePeople(search);
   </CommandList>
 </Command>`,
       render: () => <People />,
-      align: "start",
     },
     {
       id: "reason",
@@ -180,7 +179,6 @@ const { people, searching } = usePeople(search);
 
 <p role="status">{said}</p>`,
       render: () => <Reasons />,
-      align: "start",
     },
   ],
 };

@@ -17,7 +17,6 @@ export const mediaGridExamples: ExampleSet = {
           <MediaGrid caption="Photos of the harbour" items={GALLERY} layout="gallery" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "captions",
@@ -48,7 +47,6 @@ export const mediaGridExamples: ExampleSet = {
           </div>
         </ImageViewerProvider>
       ),
-      align: "start",
     },
   ],
 };

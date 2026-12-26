@@ -51,7 +51,6 @@ export const chartLegendExamples: ExampleSet = {
   ))}
 </ChartLegend>`,
       render: () => <ToggleLegend />,
-      align: "start",
     },
     {
       id: "ramp",
@@ -79,7 +78,6 @@ export const chartLegendExamples: ExampleSet = {
           />
         </div>
       ),
-      align: "start",
     },
     {
       id: "swatch",
@@ -98,7 +96,6 @@ export const chartLegendExamples: ExampleSet = {
           ))}
         </ul>
       ),
-      align: "start",
     },
   ],
 };
