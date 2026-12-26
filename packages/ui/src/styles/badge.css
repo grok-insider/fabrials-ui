@@ -289,11 +289,13 @@
   /* The muted ink is for the page. On the fill of a button a key takes the ink of the label, a step softer so that the label comes
      first, and its cap is a tint of that ink. On a colour, and beside words that are muted already, it takes the ink whole; on a colour
      its cap is a shade of the button, because a lighter one would wash a white letter out. */
-  .fui-button :is(.fui-kbd, .fui-kbd-separator) {
+  .fui-button .fui-kbd,
+  .fui-button .fui-kbd-separator {
     color: color-mix(in oklab, currentColor 75%, transparent);
   }
+  .fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive, .fui-command-trigger) .fui-kbd,
   .fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive, .fui-command-trigger)
-    :is(.fui-kbd, .fui-kbd-separator) {
+    .fui-kbd-separator {
     color: inherit;
   }
   .fui-button .fui-kbd {
@@ -303,7 +305,8 @@
     .fui-kbd {
     background: color-mix(in oklab, var(--fui-shade) 16%, transparent);
   }
-  .fui-command-item[aria-selected="true"] :is(.fui-kbd, .fui-kbd-separator) {
+  .fui-command-item[aria-selected="true"] .fui-kbd,
+  .fui-command-item[aria-selected="true"] .fui-kbd-separator {
     color: var(--foreground);
   }
   @media (forced-colors: active) {

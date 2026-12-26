@@ -49,13 +49,13 @@ export function ArgumentsForm({
         event.preventDefault();
         if (pending || disabled) return;
         const data = new FormData(event.currentTarget);
-        setError("");
+        setPending(true);
         try {
           const args = flat ? readFields(flat, data) : JSON.parse(json);
           if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments must be a JSON object.");
-          const invalid = validateArguments(schema, args);
+          const invalid = await validateArguments(schema, args);
           if (invalid) throw new Error(invalid);
-          setPending(true);
+          setError("");
           await onSubmit(args);
         } catch (failure) {
           setError(errorMessage(failure));

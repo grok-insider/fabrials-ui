@@ -43,7 +43,7 @@ export function TourAgentPanel({ time }: { time: number }) {
             </span>
           </p>
         )}
-        <Timeline>
+        <Timeline className="empty:hidden">
           {steps
             .filter(({ at }) => time >= at)
             .map(({ at, title, call, result }, index, { length }) => {

@@ -50,6 +50,19 @@ it("puts a question of the server in front, and says in the log that it waits", 
   expect(await screen.findByText(/^Hello, Ines\./)).toBeTruthy();
 });
 
+it("says that its client did not load, and asks for it again with the next try", async () => {
+  vi.doMock("@/registry/mcp/client", () => {
+    throw new Error("Offline");
+  });
+  const user = userEvent.setup();
+  render(<MCPDashboard defaultEndpoint="https://demo.example/mcp" />);
+  await user.click(screen.getByRole("button", { name: "Connect" }));
+  expect(await screen.findByText("The client did not load, so nothing was connected. Try again.")).toBeTruthy();
+  vi.doUnmock("@/registry/mcp/client");
+  await user.click(screen.getByRole("button", { name: "Connect" }));
+  expect(await screen.findByRole("tab", { name: "Tools 3" })).toBeTruthy();
+});
+
 it("stays out when somebody changes their mind while it connects", async () => {
   const { fetch } = globalThis;
   const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));

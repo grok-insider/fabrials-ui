@@ -99,7 +99,11 @@ export function LivePill({ state, label, text = "", settled, level = 0, action, 
       follow();
     };
     window.addEventListener("resize", fit);
+    let measured: string | null = null;
     const observer = new ResizeObserver(([entry]) => {
+      // The same words in another width have a new typeface: nothing was corrected, and there is no room to keep.
+      if (element.textContent === measured) spring.current = null;
+      measured = element.textContent;
       width = entry!.borderBoxSize[0]!.inlineSize;
       follow();
     });

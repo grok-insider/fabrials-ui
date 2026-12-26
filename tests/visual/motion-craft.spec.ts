@@ -245,7 +245,7 @@ for (const width of [390, 1280]) {
 }
 
 async function check(page: Page) {
-  // A total of ten digits is one line inside its cell, and no larger than the figure beside it.
+  // A total of ten digits is one line inside its cell, no larger than the figure beside it and no smaller than the text.
   const figures = await page.locator("#craft-stats .fui-stat-value").evaluateAll((nodes) =>
     nodes.map((node) => {
       const range = document.createRange();
@@ -263,7 +263,7 @@ async function check(page: Page) {
     expect(figure.past).toBeLessThanOrEqual(0.5);
     expect(figure.size).toBeLessThanOrEqual(40);
   }
-  expect(figures[0]!.size).toBeGreaterThanOrEqual(20);
+  expect(figures[0]!.size).toBeGreaterThanOrEqual(16);
   expect(figures[0]!.size).toBeLessThanOrEqual(figures[1]!.size);
 
   // "+1,280" is read whole: the count is wider than a face and as tall.

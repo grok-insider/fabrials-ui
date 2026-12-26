@@ -127,7 +127,8 @@ for (const entry of catalog) {
     if (visited.has(path)) return;
     visited.add(path);
     let source = await readFile(path, "utf8");
-    for (const match of source.matchAll(/from ['"]([^'"]+)['"]/g)) {
+    // What a file loads later, with `import("…")`, is installed with the rest.
+    for (const match of source.matchAll(/(?:from |import\()['"]([^'"]+)['"]/g)) {
       const name = match[1]!;
       if (name.startsWith("@/registry/")) {
         const base = name.slice(2);

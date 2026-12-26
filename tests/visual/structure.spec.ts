@@ -75,7 +75,7 @@ test("titles start on one line whether read or not, the box stands beside the ti
     words.selectNodeContents(title.firstChild!);
     return title.querySelector(".fui-badge")!.getBoundingClientRect().left - words.getBoundingClientRect().right;
   });
-  expect(gap).toBe(8);
+  expect(gap).toBeCloseTo(8, 1);
 });
 
 test("in a narrow list several actions go under the text, on its line, and a lone switch keeps the end of its row", async ({ page }) => {

@@ -87,7 +87,9 @@ function useConnection() {
       const belongs = () => generation.current === current;
       try {
         // The MCP SDK is most of what a console weighs, and nobody needs it before they connect.
-        const { createMCPClient } = await import("./client");
+        const { createMCPClient } = await import("./client").catch((cause) => {
+          throw new Error("The client did not load, so nothing was connected. Try again.", { cause });
+        });
         if (!belongs()) return;
         const { client, transport } = createMCPClient(options, {
           listChanged: {

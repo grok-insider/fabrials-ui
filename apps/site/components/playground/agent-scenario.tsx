@@ -111,7 +111,7 @@ function AgentSeat({ playground, asks, onStartOver }: ScenarioProps & { asks: As
           <SupportBadge support={mcp.support} error={mcp.error} />
           {mcp.support === "unsupported" && (
             <Link href="/docs/webmcp" className="w-fit text-brand-ink underline underline-offset-4">
-              Let the agent of your browser in
+              How to turn WebMCP on
             </Link>
           )}
         </div>

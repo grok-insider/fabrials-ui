@@ -30,6 +30,7 @@ describe("WebMCP lifecycle and shared logic", () => {
     expect(store.getSnapshot().executions[0].source).toBe("simulator");
     await expect(store.run("search", { query: 4 })).rejects.toThrow();
     expect(value).toBe("agent");
+    expect(store.getSnapshot().executions[0]).toMatchObject({ status: "error", error: "/query must be string" });
     remove();
     expect(store.getSnapshot().tools).toHaveLength(0);
   });
@@ -82,8 +83,29 @@ describe("WebMCP lifecycle and shared logic", () => {
     ).toEqual({ source: "agent" });
     expect(store.getSnapshot().executions[0].source).toBe("agent");
   });
-  it("validates compositions instead of silently accepting unsupported schemas", () => {
-    expect(
+  it("does not run a tool that leaves while its arguments are being checked", async () => {
+    const store = new WebMCPStore();
+    const execute = vi.fn();
+    const remove = store.register({ name: "search", inputSchema: { type: "object" }, execute });
+    const call = store.run("search", {});
+    expect(store.getSnapshot().executions[0].status).toBe("running");
+    remove();
+    await expect(call).rejects.toThrow();
+    expect(execute).not.toHaveBeenCalled();
+    expect(store.getSnapshot().executions[0].status).toBe("cancelled");
+  });
+  it("asks for the validator again when it could not be loaded", async () => {
+    vi.resetModules();
+    vi.doMock("ajv-formats", () => {
+      throw new Error("Offline");
+    });
+    const { validateArguments } = await import("@/registry/mcp/schema");
+    await expect(validateArguments({ type: "object" }, {})).rejects.toThrow("nothing was run. Try again.");
+    vi.doUnmock("ajv-formats");
+    await expect(validateArguments({ type: "object" }, {})).resolves.toBeNull();
+  });
+  it("validates compositions instead of silently accepting unsupported schemas", async () => {
+    await expect(
       validateArguments(
         {
           type: "object",
@@ -96,9 +118,9 @@ describe("WebMCP lifecycle and shared logic", () => {
         },
         { value: "a" },
       ),
-    ).toBeTruthy();
-    expect(
+    ).resolves.toBeTruthy();
+    await expect(
       validateArguments({ $ref: "https://example.com/schema" }, {}),
-    ).toContain("cannot be validated");
+    ).resolves.toContain("cannot be validated");
   });
 });

@@ -179,6 +179,8 @@ it("opens the calendar on the first day chosen, and drops an end that comes befo
   render(<Stay />);
   await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
   await waitFor(() => expect(document.activeElement?.getAttribute("data-day")).toBe("2027-02-10"));
+  // Without a column that gives way, the days run out of a window of 320 px in Safari and Firefox.
+  expect(screen.getByRole("dialog", { name: "Calendar" }).classList.contains("grid-cols-1")).toBe(true);
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open calendar" })));
   fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-02-20" } });

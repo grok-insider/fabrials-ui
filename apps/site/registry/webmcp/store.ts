@@ -97,8 +97,6 @@ export class WebMCPStore {
   ) {
     const tool = this.tools.get(name);
     if (!tool) throw new Error(`Tool unavailable: ${name}`);
-    const invalid = validateArguments(tool.inputSchema, args);
-    if (invalid) throw new Error(invalid);
     const id = crypto.randomUUID();
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -125,6 +123,8 @@ export class WebMCPStore {
         ),
       });
     try {
+      const invalid = await validateArguments(tool.inputSchema, args);
+      if (invalid) throw new Error(invalid);
       controller.signal.throwIfAborted();
       const result = await tool.execute(args, {
         signal: controller.signal,
