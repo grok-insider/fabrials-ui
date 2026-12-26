@@ -170,10 +170,10 @@ test("kbd: mod prints the server default and a sequence puts a translatable word
   assert.match(sequence, /<kbd class="fui-kbd">g<\/kbd><span class="fui-kbd-separator">then<\/span><kbd class="fui-kbd">i<\/kbd>/);
   // The page's fill and its muted ink cannot be read on another fill: the letters are a softer tint of the label's ink, and the cap keeps them readable.
   const colour = '.fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive):not(:disabled, [data-disabled])';
-  assert.equal(declared(styles, ".fui-button :is(.fui-kbd, .fui-kbd-separator)").color, "color-mix(in oklab, currentColor 75%, transparent)");
+  for (const part of [".fui-kbd", ".fui-kbd-separator"]) assert.equal(declared(styles, `.fui-button ${part}`).color, "color-mix(in oklab, currentColor 75%, transparent)");
   assert.equal(declared(styles, ".fui-button .fui-kbd").background, "color-mix(in oklab, currentColor 17%, transparent)");
   const whole = '.fui-button:is([data-variant="accent"], [data-variant="destructive"], .fui-button-accent, .fui-button-destructive, .fui-command-trigger)';
-  assert.equal(declared(styles, `${whole} :is(.fui-kbd, .fui-kbd-separator)`).color, "inherit");
+  for (const part of [".fui-kbd", ".fui-kbd-separator"]) assert.equal(declared(styles, `${whole} ${part}`).color, "inherit");
   assert.equal(declared(styles, `${colour} .fui-kbd`).background, "color-mix(in oklab, var(--fui-shade) 16%, transparent)");
   const translated = renderToStaticMarkup(<KbdGroup sequence separator="luego"><Kbd>g</Kbd><Kbd>i</Kbd><Kbd>x</Kbd></KbdGroup>);
   assert.equal((translated.match(/luego/g) ?? []).length, 2);

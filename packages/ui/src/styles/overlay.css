@@ -66,8 +66,10 @@
   .fui-positioner:has(> .fui-truncated-text-tooltip) {
     pointer-events: none;
   }
+  /* What is wider than the popover gives way: in Safari the column of a grid does only when it is told. */
   .fui-popover {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fui-space-2);
     width: 18rem;
     max-width: calc(100vw - 2rem);

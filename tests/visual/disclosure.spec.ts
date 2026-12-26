@@ -1,6 +1,6 @@
 // Disclosure, Accordion and Collapsible in a real browser: the row the first two share, and the one way the three open. The pictures
 // are in foundation.spec.ts (controls-disclosures).
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, webkit, type Page } from "@playwright/test";
 
 const open = async (page: Page, width = 1440) => {
   await page.setViewportSize({ width, height: 1000 });
@@ -139,15 +139,18 @@ test("a closed disclosure keeps its field out of the Tab order and its text in i
   await expect(field).toHaveValue("Call the bank");
 });
 
-test("a disclosure opens at once for a field that is not valid, and the field has the focus", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await open(page);
-  const form = page.locator("form", { hasText: "Keyword" });
-  await form.getByRole("button", { name: "Save" }).click();
-  await expect(form.getByLabel("Keyword")).toBeFocused();
-  // Without a frame in between: the browser points its message at the field in the same moment.
-  expect(await form.locator("details").evaluate((node) => getComputedStyle(node, "::details-content").opacity)).toBe("1");
-});
+for (const engine of [chromium, webkit])
+  test(`a disclosure opens at once for a field that is not valid, and the field has the focus, ${engine.name()}`, async ({ baseURL }) => {
+    const browser = await engine.launch();
+    const page = await browser.newPage({ baseURL, reducedMotion: "no-preference" });
+    await open(page);
+    const form = page.locator("form", { hasText: "Keyword" });
+    await form.getByRole("button", { name: "Save" }).click();
+    await expect(form.getByLabel("Keyword")).toBeFocused();
+    // Without a frame in between: the browser points its message at the field in the same moment.
+    expect(await form.locator("details").evaluate((node) => getComputedStyle(node, "::details-content").opacity)).toBe("1");
+    await browser.close();
+  });
 
 test("a quiet line has a target of 44 px that takes no room", async ({ page }) => {
   await open(page);
