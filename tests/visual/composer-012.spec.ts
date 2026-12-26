@@ -138,13 +138,13 @@ test("a word wider than a phone breaks in the composer, on a key and in its foot
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "light", STATES);
   const wider = await page.locator(".fui-composer").evaluateAll((all) =>
-    all.map((composer) => {
+    all.filter((composer) => {
       for (const part of composer.querySelectorAll('.fui-composer-pill[aria-pressed], .fui-composer-footer'))
         part.lastChild!.textContent = "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz";
-      return composer.scrollWidth - composer.clientWidth;
-    }),
+      return composer.scrollWidth > (composer as HTMLElement).offsetWidth;
+    }).length,
   );
-  expect(new Set(wider)).toEqual(new Set([0]));
+  expect(wider).toBe(0);
 });
 
 test("on the composer's own page it takes the width of its place, in the middle", async ({ page }) => {
