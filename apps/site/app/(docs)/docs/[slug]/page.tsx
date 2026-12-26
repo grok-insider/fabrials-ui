@@ -170,7 +170,7 @@ function Installation({ slug }: { slug: string }) {
     <>
       {library && (
         <>
-          <p>It is built on a library that the app installs itself, so that an app without it does not carry one.</p>
+          <p>It is built on a library that the package does not bring. Install that too.</p>
           <CodeBlock variant="command" code={`npm install "${library}"`} label="Terminal" />
         </>
       )}

@@ -99,10 +99,10 @@ function ui(
   /** What a page with nothing to import shows under Installation (a CSS page, a page of tokens). */
   setup?: string,
 ): UiCatalogItem {
-  const importLine =
-    pkg === "@fabrials/ai-ui"
-      ? `import { ${exports.join(", ")} } from "${pkg}";\nimport "@fabrials/ai-ui/styles.css";`
-      : `import { ${exports.join(", ")} } from "${pkg}";`;
+  const line = `import { ${exports.join(", ")} } from "${pkg}";`;
+  // Broken at the width of the printed demos: on one line the address would be past the edge of its panel.
+  const imported = line.length > 80 ? `import {\n  ${exports.join(",\n  ")},\n} from "${pkg}";` : line;
+  const importLine = pkg === "@fabrials/ai-ui" ? `${imported}\nimport "@fabrials/ai-ui/styles.css";` : imported;
   return {
     slug,
     title,
