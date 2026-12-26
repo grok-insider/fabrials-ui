@@ -14,7 +14,7 @@ import { DocsPage } from "@/components/docs/docs-page";
 import { File, Files, Folder } from "@/components/docs/file-tree";
 import { ComponentPreview } from "@/components/component-preview";
 import { ComponentExamples } from "@/components/component-examples";
-import { Prose } from "@/components/examples/prose";
+import { Code, Prose } from "@/components/examples/prose";
 import { hasExamplePreview, hasExamples } from "@/lib/example-slugs";
 import { demoCode } from "@/lib/demo-code.generated";
 import { CodeBlock } from "@/components/code-block";
@@ -101,6 +101,7 @@ const mdxComponents = {
         {children}
       </a>
     ),
+  code: Code,
   table: ({ children }: ComponentProps<"table">) => <Table>{children}</Table>,
   pre: ({ children }: ComponentProps<"pre">) => {
     if (
@@ -147,11 +148,11 @@ function Installation({ slug }: { slug: string }) {
       <p>
         {item.exports.length > 0 ? (
           <>
-            Import it from <code>{item.package}</code> once <Link href="/docs/installation">the app is set up</Link>.
+            Import it from <Code>{item.package}</Code> once <Link href="/docs/installation">the app is set up</Link>.
           </>
         ) : (
           <>
-            Nothing to import: these are custom properties, declared for both themes in <code>{item.package}</code> once{" "}
+            Nothing to import: these are custom properties, declared for both themes in <Code>{item.package}</Code> once{" "}
             <Link href="/docs/installation">the app is set up</Link>.
           </>
         )}
@@ -160,7 +161,7 @@ function Installation({ slug }: { slug: string }) {
       {shimNames.has(slug) && (
         <>
           <p>
-            Or install it under shadcn&apos;s name, so code that imports <code>@/components/ui/{slug}</code> gets it too. See{" "}
+            Or install it under shadcn&apos;s name, so code that imports <Code>{`@/components/ui/${slug}`}</Code> gets it too. See{" "}
             <Link href="/docs/shims">shims</Link>.
           </p>
           {add}
