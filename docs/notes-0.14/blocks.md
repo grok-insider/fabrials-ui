@@ -62,7 +62,8 @@ Nothing to add or remove. The picture of the quay in "An agent at work" (`apps/s
 
 No row of `docs/requests.md` is about these pieces. What they would take from the packages, each with the place that needs it:
 
-- **A table with a first column that stays** should fade only at its end. The fade of `.fui-table-scroll` (`fui-more`, `styles/base.css`) is a mask over the whole region, so once `Comparison` is scrolled it takes ink from the first letters of the names that stand still.
+- **A table with a first column that stays** should fade only at its end. The fade of `.fui-table-scroll` (`fui-more`, `styles/base.css`) is a mask over the whole region, so once `Comparison` is scrolled it takes ink from the first letters of the names that stand still. With reduced motion there is no fade, although it follows the finger and not the clock: at 390 px the second option of `Comparison` ends at the edge, and nothing says that there is a third.
+- **A `Toggle` in a table** breaks inside its word where it does not fit. A `Button` there keeps its words whole (`.fui-table .fui-button` in `styles/table.css`).
 - **`InputGroupText`** keeps 14 px where the field beside it goes to 16, on a phone: an address in two parts (`fabrials.app/` and the name, in "Workspace settings") has two sizes.
 - **`ToggleGroup`** takes Tab on its first key and not on the one that is pressed: with "2–10" chosen in "Workspace setup", the focus lands on "Just me".
 - **`DisclosureSummary`** puts `count` after the words. A state that belongs at the end of the row (the calls of `ExecutionLog`) needs `[&>span:first-child]:grow`.
