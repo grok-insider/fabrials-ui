@@ -254,7 +254,7 @@ async function check(page: Page) {
       return {
         lines: new Set(lines.map((line) => Math.round(line.top))).size,
         past: Math.max(...lines.map((line) => line.right)) - node.getBoundingClientRect().right,
-        size: parseFloat(getComputedStyle(node).fontSize),
+        size: parseFloat(getComputedStyle(node.querySelector("bdi")!).fontSize),
       };
     }),
   );

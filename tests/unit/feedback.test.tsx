@@ -264,6 +264,8 @@ test("a badge: sizes, a count shape for a number on its own, a live dot, and a t
   assert.doesNotMatch(renderToStaticMarkup(<Badge size="default">Team</Badge>), /data-size/);
   for (const count of [3, "12", "99+", "1,204", "+3"]) assert.match(renderToStaticMarkup(<Badge>{count}</Badge>), /data-count="true"/, String(count));
   for (const text of ["v0.11.0", "3 h old", "Team", "12 rows"]) assert.doesNotMatch(renderToStaticMarkup(<Badge>{text}</Badge>), /data-count/, text);
+  // A state whose word is a number stands without a plate, so it starts where the text around it does.
+  assert.doesNotMatch(renderToStaticMarkup(<Badge dot tone="success">200</Badge>), /data-count/);
   assert.match(renderToStaticMarkup(<Badge dot pulse tone="info">Syncing</Badge>), /<span aria-hidden="true" class="fui-status-dot" data-pulse="true"><\/span>Syncing/);
   assert.doesNotMatch(renderToStaticMarkup(<Badge pulse>No dot</Badge>), /fui-status-dot/);
   const link = renderToStaticMarkup(<Badge render={<a href="/labels/travel" />} dot className="host">Travel</Badge>);
