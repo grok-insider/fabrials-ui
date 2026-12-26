@@ -168,8 +168,8 @@
     .fui-composer-input {
       font-size: 1rem;
     }
-    /* The keys are 44 px, and their marks stay under the first letter. */
-    .fui-composer-toolbar {
+    /* A quiet key is 44 px, and its mark stays under the first letter. What has an edge stands as far in as the send key. */
+    .fui-composer-toolbar:has(> .fui-composer-tools > :is(.fui-button[data-variant="ghost"], .fui-voice):first-child) {
       padding-inline-start: 0.125rem;
     }
     /* While an answer arrives, a key that has nothing to send would only push the others to a second row, and the field with them. */

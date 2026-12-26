@@ -27,6 +27,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@fabrials/ui";
 import { Block, Frame, Page } from "./story-frame";
 import { composerBench, fakeUpload, pngFile, pngUrl, textFile, type UploadedFile } from "./composer-fixtures";
@@ -236,7 +238,7 @@ function Bench() {
           </Frame>
         </div>
       </Block>
-      <Block description="A pill that picks: at its usual value, away from it, folded to its mark in a narrow composer, and disabled. Its name says what is chosen; the list it opens is a story of its own, as every open popup here is." title="Picking a value">
+      <Block description="A pill that picks: at its usual value, away from it, folded to its mark in a narrow composer, and disabled. A group with an edge stands as far in as the send key. Its name says what is chosen; the list it opens is a story of its own, as every open popup here is." title="Picking a value">
         <div style={{ display: "grid", gap: "var(--fui-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 17rem), 1fr))", alignItems: "start" }}>
           <Frame width={280}>
             <div style={sheet}>
@@ -260,6 +262,16 @@ function Bench() {
               <div style={row}>
                 <ComposerSelect defaultValue="low" disabled label="Effort (disabled)" onValueChange={() => {}} options={EFFORTS} value="high" />
               </div>
+              <ChatComposer
+                onSubmit={() => {}}
+                placeholder="A choice beside it"
+                tools={
+                  <ToggleGroup aria-label="What the question may look at" defaultValue={["all"]} size="sm">
+                    <ToggleGroupItem value="all">All files</ToggleGroupItem>
+                    <ToggleGroupItem value="one">This file</ToggleGroupItem>
+                  </ToggleGroup>
+                }
+              />
             </div>
           </Frame>
         </div>
