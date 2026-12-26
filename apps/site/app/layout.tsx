@@ -9,7 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ui.fabrials.com"),
-  title: { default: "Fabrials UI", template: "%s · Fabrials UI" },
+  title: { default: "Fabrials UI", template: "%s | Fabrials UI" },
   description:
     "The Fabrials design system and shadcn registry: React 19 components built on Base UI, chat interfaces and examples.",
   openGraph: {
