@@ -1,6 +1,6 @@
 // The calendar's keyboard and the date pickers in a real browser: focus, month changes, the plate of a range, the popover and the
 // form value.
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { chromium, expect, test, webkit, type Locator, type Page } from "@playwright/test";
 import { references } from "./references";
 
 const day = (scope: Locator, iso: string) => scope.locator(`[data-day="${iso}"]:not([data-outside])`);
@@ -237,26 +237,27 @@ test("date range picker: the second choice ends the range and closes; the trigge
   await expect(trigger).toHaveText(/10\s?–\s?14 Nov 2026/);
 });
 
-test("on touch a day is 44 px, and in a card or a window with less room the days and the month keys give way together", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true });
-  const page = await context.newPage();
-  const over = (locator: Locator) => locator.evaluate((node) => node.scrollWidth - node.clientWidth);
-  await open(page, "tests-dates--calendars", 390, 844);
-  const calendars = page.locator(".fui-calendar");
-  const size = (at: number) => calendars.nth(at).locator("[data-day]").first().evaluate((node) => [node.clientWidth, node.clientHeight]);
-  // The one with two months has the room of the page; the others stand in plates of 312 px.
-  expect(await size(3)).toEqual([44, 44]);
-  expect(await size(0)).toEqual([37, 44]);
-  for (const calendar of await calendars.all()) {
-    expect(await over(calendar)).toBe(0);
-    expect(await keysOff(calendar)).toBeLessThan(0.1);
-  }
-  await open(page, "tests-dates--pickers", 320, 640);
-  await picker(page, "Trip").click();
-  await expect(popover(page)).toBeVisible();
-  expect(await over(popover(page))).toBe(0);
-  await context.close();
-});
+for (const engine of [chromium, webkit])
+  test(`on touch a day is 44 px, and in a card or a window with less room the days and the month keys give way together, ${engine.name()}`, async ({ baseURL }) => {
+    const browser = await engine.launch();
+    const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true });
+    const over = (locator: Locator) => locator.evaluate((node) => node.scrollWidth - node.clientWidth);
+    await open(page, "tests-dates--calendars", 390, 844);
+    const calendars = page.locator(".fui-calendar");
+    const size = (at: number) => calendars.nth(at).locator("[data-day]").first().evaluate((node) => [node.clientWidth, node.clientHeight]);
+    // The one with two months has the room of the page; the others stand in plates of 312 px.
+    expect(await size(3)).toEqual([44, 44]);
+    expect(await size(0)).toEqual([37, 44]);
+    for (const calendar of await calendars.all()) {
+      expect(await over(calendar)).toBe(0);
+      expect(await keysOff(calendar)).toBeLessThan(0.1);
+    }
+    await open(page, "tests-dates--pickers", 320, 640);
+    await picker(page, "Trip").click();
+    await expect(popover(page)).toBeVisible();
+    expect(await over(popover(page))).toBe(0);
+    await browser.close();
+  });
 
 test("a narrow window has room for one month of the range, and the range goes on in the next", async ({ page }) => {
   await open(page, "tests-dates--pickers");
