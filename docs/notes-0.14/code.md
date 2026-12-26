@@ -98,9 +98,9 @@ One line is left: `DESIGN.md:201` (Answers and steps) says only "ChoiceFeedback"
 
 ## Catalogue
 
-Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-block, code-panel, code-tabs, snippet, package-install, choice-group, reveal-card, step-controls, on-screen-keyboard, countdown, marked-text and foreign-text. No route is new and none disappears. The drawings of the gallery (`components/specimens`) are as they were, except the one of `Countdown`, which is the component now. They still show the look of 0.13, with signs that none of these pieces has now: a line under the head and words in Stormlight in "Code panel", "Code tabs", "Package install" and "Code block", and a tint of Stormlight in "Choice group", "Reveal card", "Marked text" and "Foreign text". Each can be the piece itself, at rest.
+Rewritten in `ui-catalog.ts`, with a row and a sentence for each prop: code-block, code-panel, code-tabs, snippet, package-install, choice-group, reveal-card, step-controls, on-screen-keyboard, countdown, marked-text and foreign-text. No route is new and none disappears.
 
-The demos of countdown, choice-group, reveal-card and step-controls are gone from `ui-demos-012.tsx`: a page whose example set has a preview draws that one, and never the demo. Four more are never drawn, for the same reason: alert, clip-button, inline-confirm and local-time.
+The demos of countdown, choice-group, reveal-card and step-controls are gone from `ui-demos-012.tsx`: a page whose example set has a preview draws that one, and never the demo. The drawings of the gallery (`components/specimens`) are still in the look of 0.13 here, except the one of `Countdown`; in `ui/craft-site` each is the piece itself since `30ba6810`.
 
 ## Skill
 
