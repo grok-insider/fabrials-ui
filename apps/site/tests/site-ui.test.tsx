@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CodeBlock } from "@/components/code-block";
-import { DemoVideo } from "@/components/demo-video";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -38,23 +37,4 @@ it("turns an npx command into package manager tabs", async () => {
   await user.click(screen.getByRole("tab", { name: "pnpm" }));
   await user.click(screen.getByRole("button", { name: "Copy code" }));
   expect(write).toHaveBeenCalledWith("pnpm dlx shadcn@latest add @fabrials/button");
-});
-it("loads video only on demand and offers a recoverable playback failure", async () => {
-  const user = userEvent.setup();
-  const play = vi
-    .spyOn(HTMLMediaElement.prototype, "play")
-    .mockRejectedValueOnce(new Error("offline"))
-    .mockResolvedValue();
-  render(<DemoVideo />);
-  const video = document.querySelector("video")!;
-  expect(video.preload).toBe("none");
-  expect(play).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Play demo video" }));
-  expect(screen.getByRole("alert")).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Retry" }));
-  expect(play).toHaveBeenCalledTimes(2);
-  expect(screen.queryByRole("alert")).toBeNull();
-  expect(video.controls).toBe(true);
-  fireEvent.error(video);
-  expect(screen.getByRole("alert")).toBeTruthy();
 });

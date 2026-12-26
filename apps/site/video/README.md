@@ -21,13 +21,13 @@ bun run video:studio
 
 Voice requests are fingerprint-cached under ignored artifacts/remotion-public/. Narration generation updates video/remotion/timing.json; scene lengths follow actual audio durations. Rendering copies the bundled font, regenerates sentence captions, and writes MP4/poster/VTT to artifacts/remotion-film/. Captions use Grok character timestamps, mapped back to the original narration; rendering fails if the alignment cannot be matched. PREVIEW_FRAMES=90,510,810,1100,1500,1800 renders review frames.
 
-The composition mixes voice with a quiet instrumental bed and fades the music at the boundaries. The player requires a click, exposes audio controls, offers captions and includes the full transcript.
+The composition mixes voice with a quiet instrumental bed and fades the music at the boundaries. No page of the site plays the film; the guided demo uses its captions, its timing and its soundtrack.
 
 ## Publish
 
 bun run video:publish uses runtime S3_* credentials, PUTs and HEAD-verifies the public assets in bucket apps, prefix videos/fabrials-ui/v4/. PUBLISH_SOURCES=1 also preserves generated narration, character alignments and score under source/; these are not exposed by the public media route.
 
-Preserve Content-Encoding: identity and Cache-Control: no-transform so proxies retain media lengths and seeking. Bump both prefix and player version when replacing a published film.
+Preserve Content-Encoding: identity and Cache-Control: no-transform so proxies retain media lengths and seeking. Bump the prefix when replacing a published film.
 
 The tour on the site plays a 52.47-second cut of the soundtrack, with a short fade after the human decision and before the film's promotional outro. `video:render` extracts `demo-audio.m4a` and prepares that cut, `landing-audio.m4a`; `video:landing-audio` makes it again by itself, and `PUBLISH_ASSET=landing-audio.m4a` publishes only it. Changing the interface does not ask for a new voice.
 

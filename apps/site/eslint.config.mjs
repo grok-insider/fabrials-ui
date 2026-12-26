@@ -8,7 +8,6 @@ export default defineConfig([
     ".next/**",
     "artifacts/**",
     "public/r/**",
-    "vendor/**",
     "next-env.d.ts",
   ]),
   {

@@ -23,7 +23,7 @@ This app is part of the Fabrials UI repository; the rules are in the root `AGENT
 
 ## Generated files
 
-Never edited by hand: `public/r`, `public/registry.json`, `public/llms.txt`, `registry/shims/*.tsx`, `components/ui/*`, `lib/*.generated.ts`. Regenerate with `bun run registry:build` from the repository root; `tests/registry.test.ts` fails when they are stale.
+Never edited by hand: `public/r`, `public/registry.json`, `public/llms.txt`, `registry/shims/*.tsx`, `lib/*.generated.ts`. Regenerate with `bun run registry:build` from the repository root; `tests/registry.test.ts` fails when they are stale.
 
 ## Checks
 

@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/registry/shims/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,8 +11,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+} from "@/registry/shims/dropdown-menu";
+import { Kbd, KbdGroup } from "@/registry/shims/kbd";
 
 afterEach(cleanup);
 
