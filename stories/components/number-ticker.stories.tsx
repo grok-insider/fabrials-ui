@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, NumberTicker, Stat } from "@fabrials/ui";
+import { Button, formatMoney, NumberTicker, Stat } from "@fabrials/ui";
 import { Showcase } from "../showcase";
 import type { ExampleSet } from "../../apps/site/components/examples/types";
 
 const description =
-  "A number that rolls to its new value like an odometer. At rest it is text, to read, select and find; when the value changes, the digits that are different turn over it, each a column of 0 to 9, and the others stay where they are.";
+  "A number that rolls to its new value like an odometer. At rest, as when the page opens, it is text: to read, to select and to find. When its value changes, the digits that are different turn over it in 240 ms, and the others stay where they are.";
 
 const figure = { fontFamily: "var(--fui-font-display)", fontSize: "2rem", fontWeight: 600, lineHeight: 1.1, margin: 0 } as const;
 const row = { display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "var(--fui-space-6)" } as const;
@@ -33,26 +33,14 @@ const examples: ExampleSet = {
   previewCode: `<NumberTicker locale="en" value={requests} />`,
   examples: [
     {
-      id: "when-it-rolls",
-      title: "When it rolls",
-      description:
-        "A figure that is there when the page is shows at once, and rolls only when its value changes: 240 ms, and only the digits that are different.",
-      code: `<NumberTicker value={48210} />`,
-      render: () => (
-        <p style={figure}>
-          <NumberTicker locale="en" value={48_210} />
-        </p>
-      ),
-    },
-    {
       id: "words-and-locale",
       title: "Words around it, and the reader's digits",
       description:
-        "`locale` groups the number the reader's way, and a locale with its own digits writes them. `format` writes the whole of it: decimals, a currency, a unit, zeros in front. They stand on their sides of the number in either direction of the page.",
+        "`locale` groups the number the reader's way, and a locale with its own digits writes them. `format` writes all of it: decimals, a currency, a unit, zeros in front. On a right-to-left page the sign and the unit keep their sides of the number.",
       code: `<NumberTicker locale="de" value={12480} />
 <NumberTicker locale="ar-EG" value={12480} />
-<NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
-<NumberTicker format={(value) => \`$\${value} kg\`} value={7} />`,
+<NumberTicker format={formatMoney} value={1240.5} />
+<NumberTicker format={(value) => \`\${value.toFixed(1)} kg\`} value={12.5} />`,
       render: () => (
         <div style={row}>
           <p style={figure}>
@@ -62,10 +50,10 @@ const examples: ExampleSet = {
             <NumberTicker locale="ar-EG" value={12480} />
           </p>
           <p style={figure}>
-            <NumberTicker format={(value) => value.toFixed(2)} value={12.5} />
+            <NumberTicker format={formatMoney} value={1240.5} />
           </p>
           <p style={figure}>
-            <NumberTicker format={(value) => `$${value} kg`} value={7} />
+            <NumberTicker format={(value) => `${value.toFixed(1)} kg`} value={12.5} />
           </p>
         </div>
       ),
