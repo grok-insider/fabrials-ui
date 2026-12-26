@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { catalog } from "@/lib/catalog";
 import { componentSections, docsRoots } from "@/lib/docs-nav";
@@ -32,4 +33,19 @@ it("a page that has gone leads for good to one that exists", async () => {
     expect(pages.has(destination), `${source} leads to ${destination}`).toBe(true);
     expect(permanent, source).toBe(true);
   }
+});
+
+it("a command or an address on a page names an entry that the registry has", () => {
+  const { items } = JSON.parse(readFileSync("public/registry.json", "utf8")) as { items: { name: string }[] };
+  const known = new Set(["ui", "ai-ui", "registry", ...items.map((item) => item.name)]);
+  const files = ["app", "components", "content"].flatMap((folder) =>
+    readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(tsx?|mdx)$/.test(file))
+      .map((file) => `${folder}/${file}`),
+  );
+  const named = files.flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(/@fabrials\/([a-z][\w-]*)|\/r\/([a-z][\w-]*)\.json/g)].map((match) => ({ file, name: match[1] ?? match[2]! })),
+  );
+  expect(named.length).toBeGreaterThan(100);
+  expect(named.filter(({ name }) => !known.has(name))).toEqual([]);
 });

@@ -198,7 +198,10 @@ h3.docs-heading {
 .docs-prose a:not(.docs-heading a):hover {
   text-decoration-color: currentColor;
 }
-.docs :is(p, li, td, dd, blockquote) > code {
+/* A name in the words of the page. In a preview, code has the look of its component. */
+:is(.docs-section, .docs-example) > p > code,
+.docs-prose :is(p, li, td, dd, blockquote, strong) > code,
+.docs-props td > code {
   padding: 0.0625rem 0.3125rem;
   border-radius: var(--fui-radius-xs);
   background: var(--fui-fill);
@@ -277,11 +280,11 @@ h3.docs-heading {
   vertical-align: top;
   white-space: normal;
 }
-.docs .docs-props td:nth-child(1),
-.docs .docs-props td:nth-child(1) code {
+.docs-props td:nth-child(1),
+.docs-props td:nth-child(1) > code {
   overflow-wrap: normal;
 }
-.docs .docs-props td:nth-child(2) code {
+.docs-props td:nth-child(2) > code {
   padding: 0;
   background: none;
   color: var(--muted-foreground);
@@ -618,7 +621,6 @@ h3.docs-heading {
 }
 @media (max-width: 63.99rem) {
   .docs {
-    --docs-top: calc(var(--fui-header-height) + 3rem);
     --docs-gutter: var(--site-gutter);
     display: block;
   }
@@ -628,7 +630,7 @@ h3.docs-heading {
   .docs-bar {
     position: sticky;
     z-index: var(--fui-z-sticky);
-    inset-block-start: calc(var(--fui-header-height) + 1px);
+    inset-block-start: var(--docs-top);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -645,8 +647,10 @@ h3.docs-heading {
   }
 }
 @media (max-width: 39.99rem) {
+  /* From edge to edge of a phone: what stands on the stage keeps to the column, and a ring or a mark outside it is not cut. */
   .docs-stage {
-    padding: var(--fui-space-8) 0;
+    margin-inline: calc(-1 * var(--docs-gutter));
+    padding: var(--fui-space-8) var(--docs-gutter);
   }
   .docs-props thead {
     display: none;

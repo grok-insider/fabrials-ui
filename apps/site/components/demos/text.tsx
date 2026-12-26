@@ -114,7 +114,7 @@ function ForeignTextDemo() {
         {WORDS.map(([call, answer]) => (
           <DescriptionItem key={call}>
             <DescriptionTerm>
-              <code className="fui-code">{call}</code>
+              <code>{call}</code>
             </DescriptionTerm>
             <DescriptionDetails>{answer}</DescriptionDetails>
           </DescriptionItem>

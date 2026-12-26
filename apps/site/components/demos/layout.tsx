@@ -33,6 +33,9 @@ import {
   SectionHeader,
   Separator,
   SettingsSection,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidePanel,
   SidePanelBody,
   SidePanelClose,
@@ -83,12 +86,15 @@ function ActionBarDemo() {
   useViewportInsets({ target: panel });
   return (
     <Frame width="form">
-      <div ref={panel} className="grid max-h-72 overflow-auto rounded-plate bg-card px-5 pt-5">
-        <p className="text-sm text-muted-foreground">Write it in the past tense</p>
-        <p className="mt-2 text-lg">Today I go to the harbour and buy two apples.</p>
-        <Textarea aria-label="Your answer" className="my-5" rows={5} />
+      <div ref={panel} className="max-h-80 overflow-auto rounded-plate bg-card">
+        <div className="grid p-5">
+          <p className="text-sm text-muted-foreground">Write it in the past tense</p>
+          <p className="mt-2 text-lg">Today I go to the harbour and buy two apples.</p>
+          <Textarea aria-label="Your answer" className="mt-5" rows={5} />
+        </div>
         <ActionBar
           aria-label="Exercise"
+          className="px-5"
           start={<span className="text-sm">Question {step} of 8</span>}
           end={
             <>
@@ -109,7 +115,7 @@ function ActionBarDemo() {
 function CollapsibleDemo() {
   return (
     <Frame width="field">
-      <Collapsible>
+      <Collapsible defaultOpen>
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-medium">Three sources checked</p>
           <CollapsibleTrigger
@@ -250,21 +256,25 @@ export const demos: Record<string, () => ReactNode> = {
   "workspace-shell": () => (
     <Frame>
       <WorkspaceShell
-        className="min-h-48 overflow-hidden rounded-plate border"
+        className="min-h-56 overflow-hidden rounded-plate border"
         contentId="workspace-preview"
         navigation={
-          <nav aria-label="Workspace" className="grid gap-2 p-5 text-sm">
-            <a href="#preview" aria-current="page">
-              Overview
-            </a>
-            <a className="text-muted-foreground" href="#preview">
-              Accounts
-            </a>
+          <nav aria-label="Workspace" className="min-w-36 bg-sidebar p-3">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive render={<a href="#preview" />}>
+                  Overview
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton render={<a href="#preview" />}>Accounts</SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </nav>
         }
-        header={<span className="text-sm font-medium">North workspace</span>}
+        header={<span className="font-medium">North workspace</span>}
       >
-        <p className="text-sm">Two accounts, last sync 4 minutes ago.</p>
+        <PageHeader headingLevel={2} title="Overview" description="Two accounts, last sync 4 minutes ago." />
       </WorkspaceShell>
     </Frame>
   ),

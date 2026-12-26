@@ -18,7 +18,7 @@ This app is part of the Fabrials UI repository; the rules are in the root `AGENT
 - **The catalogue stays on the server.** A client component gets the titles and descriptions it shows as props; `tests/client-imports.test.ts` fails when one imports `lib/ui-catalog.ts`, `lib/catalog.ts`, `lib/docs-nav.ts` or a generated list.
 - **The stage** (`.docs-stage`) is the page's own ground between two hairlines, so a component that is a plate can be seen. No tint, no frame, no pattern.
 - **The playground** is one page per scenario: `lib/scenarios.ts` says what there is, `components/playground/scenario.tsx` loads the demo of the one that is open. A new scenario is a row in the first and an import in the second.
-- **The search** happens in the browser. `app/search.json` writes every page once, at build time: components with what they export and take, and each section of each guide with its address. `lib/search.ts` ranks them. `lib/guide-text.ts` is the one reader of the guides: it gives a page its text and its index, and the search its sections.
+- **The search** happens in the browser. `app/search.json` writes every page once, at build time: components with what they export and take, and each section of each guide with its address. `lib/search.ts` ranks them, and `lib/also-called.ts` has what people call a piece elsewhere, when its own page does not say it. `lib/guide-text.ts` is the one reader of the guides: it gives a page its text and its index, and the search its sections.
 - The skeleton suite finds its pages and its stage by `.docs-gallery-link`, `#preview`, `.docs-preview-stage` and the switch named "Loading state".
 
 ## Generated files

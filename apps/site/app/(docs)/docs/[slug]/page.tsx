@@ -54,14 +54,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Note({ children }: { children: ReactNode }) {
-  return (
-    <Alert tone="info">
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
-  );
-}
-
 function ShimTable() {
   return (
     <Table aria-label="Shims">
@@ -239,10 +231,15 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
       {item && (
         <>
           {slug === SERVER_CONNECTOR ? (
-            <Note>
-              Install it on your backend and provide authentication, destination configuration and credential storage. See the{" "}
-              <Link href="/docs/server">connector guide</Link>.
-            </Note>
+            <Alert tone="info">
+              <AlertDescription>
+                Install it on your backend and provide authentication, destination configuration and credential storage. See the{" "}
+                <Link className="fui-link" href="/docs/server">
+                  connector guide
+                </Link>
+                .
+              </AlertDescription>
+            </Alert>
           ) : (
             <section id="preview" aria-labelledby="preview-title">
               <h2 id="preview-title" className="fui-sr-only">
@@ -255,12 +252,6 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
                 file={registryItem && basename(registryItem.files[0]!)}
               />
             </section>
-          )}
-          {slug === "comparison" && (
-            <Note>
-              Columns, rows and highlights come from your app. Product recommendations, cart state and tool registration belong to
-              the example. <Link href="/playground/comparison">Try the shopping assistant</Link>
-            </Note>
           )}
           {hasExamples(slug) && (
             <Section id="examples" title="Examples">

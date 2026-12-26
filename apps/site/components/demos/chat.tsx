@@ -407,12 +407,12 @@ function MarkdownCalloutDemo() {
     <Frame width="wide">
       <div className="grid items-start gap-4 sm:grid-cols-2">
         {CALLOUTS.map((callout) => (
-          <MarkdownCallout key={callout.kind} kind={callout.kind}>
+          <MarkdownCallout className="my-0" key={callout.kind} kind={callout.kind}>
             <p>{callout.body}</p>
           </MarkdownCallout>
         ))}
       </div>
-      <MarkdownCallout kind="tip" title="Start from the units">
+      <MarkdownCallout className="my-0" kind="tip" title="Start from the units">
         <p>A title of your own names the callout for a screen reader too, so nothing else is needed.</p>
       </MarkdownCallout>
     </Frame>
@@ -431,7 +431,7 @@ const CALLS: [call: string, answer: unknown][] = [
 function MarkdownHelpersDemo() {
   return (
     <Frame width="wide">
-      <DescriptionList>
+      <DescriptionList layout="stacked">
         {CALLS.map(([call, answer]) => (
           <DescriptionItem key={call}>
             <DescriptionTerm>

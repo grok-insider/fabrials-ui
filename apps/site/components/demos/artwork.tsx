@@ -12,8 +12,8 @@ const RAMP = {
 
 export const demos: Record<string, () => ReactNode> = {
   "corner-marks": () => (
-    <Frame>
-      <CornerMarks className="w-full max-w-md">
+    <Frame width="field">
+      <CornerMarks>
         <div className="bg-card p-5">
           <p className="font-display text-2xl font-semibold">Mail received per day</p>
           <p className="mt-1 text-sm text-muted-foreground">The week of 21 September.</p>
