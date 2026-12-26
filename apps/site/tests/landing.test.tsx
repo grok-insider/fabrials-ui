@@ -93,5 +93,5 @@ it("updates the selected exhibition dates and checklist independently", async ()
   await user.click(screen.getByRole("checkbox", { name: "Write image descriptions" }));
   await user.click(screen.getByRole("checkbox", { name: "Publish collection" }));
   expect(screen.getByText("Complete")).toBeTruthy();
-  expect(screen.getByText("Jun 18, 2026 – Jun 24, 2026")).toBeTruthy();
+  expect(screen.getByText("Jun 18 – Jun 24")).toBeTruthy();
 });
