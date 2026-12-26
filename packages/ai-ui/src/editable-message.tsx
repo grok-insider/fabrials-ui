@@ -173,7 +173,6 @@ export function EditableMessage({
       <MessageField
         aria-describedby={hint || why ? id : undefined}
         aria-label={label ?? text.label}
-        dir="auto"
         maxLength={maxLength}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={onKeyDown}

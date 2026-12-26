@@ -108,8 +108,8 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
   let version = 0;
   // The last item that starts on the screen while the reader is away from the end: what is loaded above it must not move it.
   let held: { item: Element; index: number; start: number } | null = null;
-  // With `turnAnchor="start"`: the question just sent, whether it is still where it was put, and the px of room under it.
-  let turn: { question: Element; kept: boolean } | null = null;
+  // With `turnAnchor="start"`: the question just sent, the one before it, whether it is still where it was put, and the px of room under it.
+  let turn: { question: Element; before?: Element; kept: boolean } | null = null;
   let room = 0;
   const subscribers = new Set<() => void>();
   const watchers = new Set<() => void>();
@@ -222,10 +222,17 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
     return Math.max(0, start - 16, start + question.getBoundingClientRect().height - node.clientHeight / 3);
   }
 
+  /** What the reader asked, the last one first. A question that is being edited is its editor. */
+  const questions = () => [...(column?.querySelectorAll('[data-role="user"], .fui-editable-message') ?? [])].reverse();
+
   /** The room under the last turn: what its answer does not fill yet of a screen with the question at its top. */
   function makeRoom() {
     if (!scroller || !column) return;
-    if (!turn?.question.isConnected) turn = null;
+    if (turn && !turn.question.isConnected) {
+      // Drawn again under the id its server gave it, or open in its editor, it is still the last one. Taken back, the one before it is.
+      const [last] = questions();
+      turn = last && last !== turn.before ? { ...turn, question: last } : null;
+    }
     const content = column.getBoundingClientRect().height - room;
     const next = turn ? Math.max(0, Math.ceil(turnTop(turn.question, scroller) + scroller.clientHeight - content)) : 0;
     if (next === room) return;
@@ -239,9 +246,9 @@ function createEngine(initial: { anchor: ConversationAnchor; threshold: number }
 
   /** The question that was just sent goes near the top, and the end is not followed: its answer grows down the screen. */
   function startTurn() {
-    const question = [...(column?.querySelectorAll('[data-role="user"]') ?? [])].at(-1);
+    const [question, before] = questions();
     if (!question) return scrollToEnd({ behavior: "instant" });
-    turn = { question, kept: true };
+    turn = { question, before, kept: true };
     chase = null;
     makeRoom();
     dispatch({ type: "stick", anchor: "start" });

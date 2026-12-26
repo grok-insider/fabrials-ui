@@ -484,9 +484,9 @@ test("the log scrolls itself, keeps its bar thin and its gutter reserved, and ne
   assert.notEqual(content["scroll-behavior"], "smooth", "an eased scroll is the engine's, not the browser's");
 });
 
-test("it fills a flex parent, a grid parent and one that only has a height", () => {
-  const { "block-size": size, "min-block-size": least, flex } = declared(styles, ".fui-conversation");
-  assert.deepEqual([size, least, flex], ["100%", "0", "1"]);
+test("it fills a flex parent, a grid parent, one that centres and one that only has a height", () => {
+  const { "block-size": size, "min-block-size": least, flex, "place-self": place } = declared(styles, ".fui-conversation");
+  assert.deepEqual([size, least, flex, place], ["100%", "0", "1", "stretch"]);
 });
 
 test("a question is nearer to its answer than one turn is to the next", () => {

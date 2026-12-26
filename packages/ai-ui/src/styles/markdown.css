@@ -203,13 +203,13 @@
   }
   /* A details block: a quiet plate whose summary is the line you press. */
   .fui-markdown details {
-    padding: var(--fui-space-2) var(--fui-space-3);
+    padding: var(--fui-space-2) var(--fui-space-4);
     border-radius: var(--fui-radius-plate);
     background: var(--fui-fill);
   }
   .fui-markdown summary {
-    margin: calc(-1 * var(--fui-space-2)) calc(-1 * var(--fui-space-3));
-    padding: var(--fui-space-2) var(--fui-space-3);
+    margin: calc(-1 * var(--fui-space-2)) calc(-1 * var(--fui-space-4));
+    padding: var(--fui-space-2) var(--fui-space-4);
     border-radius: inherit;
     font-weight: var(--fui-weight-medium);
     cursor: pointer;

@@ -53,7 +53,7 @@ export type ChatComposerProps = Omit<ComponentProps<"form">, "children" | "defau
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** Sends what is written, as it is written. The field is the host's to empty. */
+  /** Sends what is written, as it is written. The field is empty then, or the host's to empty when the host holds the `value`. */
   onSubmit: (value: string) => void;
   /** With it, a stop key stands in the send key's place while the host is busy, or beside it with `queueWhileBusy`. */
   onStop?: () => void;
@@ -100,8 +100,11 @@ export type ChatComposerProps = Omit<ComponentProps<"form">, "children" | "defau
   working?: boolean;
 };
 
-/** The field a message is written in, as tall as its words. The composer's, and that of an `EditableMessage`. Internal. */
-export function MessageField({ value, className, ref, ...props }: ComponentProps<"textarea">) {
+/**
+ * The field a message is written in, as tall as its words, which run their own way; an empty one runs as the page does, with its
+ * placeholder. The composer's, and that of an `EditableMessage`. Internal.
+ */
+export function MessageField({ value, dir = value ? "auto" : undefined, className, ref, ...props }: ComponentProps<"textarea">) {
   const field = useRef<HTMLTextAreaElement | null>(null);
   useLayoutEffect(() => {
     const node = field.current;
@@ -114,6 +117,7 @@ export function MessageField({ value, className, ref, ...props }: ComponentProps
       rows={1}
       {...props}
       className={classes("fui-composer-input", className)}
+      dir={dir}
       ref={(node) => {
         field.current = node;
         return assignRef(ref, node);
@@ -187,6 +191,7 @@ export function ChatComposer({
     if (blocked) return;
     handBack((event?.nativeEvent as SubmitEvent | undefined)?.submitter);
     onSubmit(value);
+    if (valueProp === undefined) setValue("");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {

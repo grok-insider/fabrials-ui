@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 // What the chat keeps from one render to the next. Keys, geometry and scrolling are in tests/visual, in a browser.
-import { Activity, useRef, useState } from "react";
+import { Activity, useRef, useState, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { ChatMessage, Conversation, ConversationContent, EditableMessage } from "@fabrials/ai-ui";
+import { ChatComposer, ChatMessage, Conversation, ConversationContent, EditableMessage } from "@fabrials/ai-ui";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 /** A press, and all that comes of it before a hand can press again. */
@@ -64,6 +65,24 @@ describe("EditableMessage, with a host that returns nothing from onSubmit", () =
   });
 });
 
+test("a composer that keeps the text itself is empty once it is sent, and the field of a host that holds it is the host's to empty", () => {
+  const onSubmit = vi.fn();
+  const onValueChange = vi.fn();
+  render(
+    <>
+      <ChatComposer defaultValue="At ten" label="Its own" onSubmit={onSubmit} onValueChange={onValueChange} />
+      <ChatComposer label="The host's" onSubmit={onSubmit} onValueChange={onValueChange} value="At eleven" />
+    </>,
+  );
+  const sent = (name: string) => {
+    const field = screen.getByLabelText<HTMLTextAreaElement>(name);
+    fireEvent.keyDown(field, { key: "Enter" });
+    return [onSubmit.mock.lastCall, onValueChange.mock.calls, field.value];
+  };
+  expect(sent("Its own")).toEqual([["At ten"], [[""]], ""]);
+  expect(sent("The host's")).toEqual([["At eleven"], [[""]], "At eleven"]);
+});
+
 test("a conversation that was hidden and comes back has no room left over from its last turn", () => {
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
   const chat = (mode: "visible" | "hidden", sent: number) => (
@@ -82,4 +101,37 @@ test("a conversation that was hidden and comes back has no room left over from i
   rerender(chat("hidden", 2));
   rerender(chat("visible", 2));
   expect(room()).toBe("");
+});
+
+test("a question keeps its place at the top when it is drawn again or edited, and gives it up when it is taken back", () => {
+  // A log of 600 px whose words take 100: the room under its last turn is the other 500.
+  const sizes = { observe() {}, disconnect() {} };
+  let measured = () => {};
+  vi.stubGlobal("ResizeObserver", function (look: (entries: []) => void) {
+    measured = () => look([]);
+    return sizes;
+  });
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return { top: 0, height: this.matches(".fui-conversation-column") ? 100 + (Number.parseFloat(room()) || 0) : 0 } as DOMRect;
+  });
+  const room = () => document.querySelector<HTMLElement>(".fui-conversation-column")!.style.getPropertyValue("--fui-conversation-room");
+  const chat = (sent: number, last?: ReactNode) => (
+    <Conversation stickKey={sent} turnAnchor="start">
+      <ConversationContent>
+        <ChatMessage from="user">Where do the tokens live?</ChatMessage>
+        {last}
+      </ConversationContent>
+    </Conversation>
+  );
+  const { rerender } = render(chat(1));
+  const then = (last?: ReactNode) => {
+    rerender(chat(2, last));
+    measured();
+    return room();
+  };
+  expect(then(<ChatMessage from="user" key="sending">And the fonts?</ChatMessage>)).toBe("500px");
+  expect(then(<ChatMessage from="user" key="sent">And the fonts?</ChatMessage>)).toBe("500px");
+  expect(then(<EditableMessage key="edited" onCancel={() => {}} onSubmit={() => {}} value="And the fonts?" />)).toBe("500px");
+  expect(then()).toBe("0px");
 });

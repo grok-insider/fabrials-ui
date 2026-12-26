@@ -365,8 +365,8 @@ test("a title in another language runs its own way from the side of its icon, an
   await page.locator("button.fui-search-step-head").first().click();
   const result = page.locator(".fui-search-result").first();
   await expect(result).toBeVisible();
-  const ends = (row: Locator, title?: string) =>
-    row.locator(".fui-activity-label").evaluate((label, title) => {
+  const ends = (label: Locator, title?: string) =>
+    label.evaluate((label, title) => {
       if (title) label.textContent = title;
       const text = label.firstChild as Text;
       const box = label.getBoundingClientRect();
@@ -378,11 +378,14 @@ test("a title in another language runs its own way from the side of its icon, an
       };
       return { first: Math.round(letter(0).left - box.left), last: Math.round(box.right - letter(text.length - 1).right) };
     }, title);
-  const opened = await ends(page.getByRole("link", { name: "CSS Cascading and Inheritance (Level 5)" }).first());
+  const opened = await ends(page.getByRole("link", { name: "CSS Cascading and Inheritance (Level 5)" }).first().locator(".fui-activity-label"));
   expect(opened.last).toBe(0);
   expect(opened.first).toBeGreaterThan(0);
-  const cut = await ends(result, "CSS Cascading and Inheritance (Level 5), a recommendation that says how every declaration of a page is weighed against the others");
-  expect(cut.first).toBe(0);
+  // A page that was found, a source and a file.
+  const long = "CSS Cascading and Inheritance (Level 5), a recommendation that says how every declaration of a page is weighed against the others";
+  const file = page.locator(".fui-attachment-name").first();
+  for (const label of [result.locator(".fui-activity-label"), page.locator(".fui-source-title").first(), file]) expect((await ends(label, long)).first).toBe(0);
+  expect((await ends(file, "a.pdf")).last).toBe(0);
 });
 
 test("the pieces keep their keys in a right-to-left page", async ({ page }) => {

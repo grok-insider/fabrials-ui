@@ -32,11 +32,13 @@ export type ChatMessageProps = ComponentProps<"div"> & {
 /** Where the caret goes: just after the last word of `body`, in its line; at the start while there is none. */
 function caretPlace(body: HTMLElement, caret: HTMLElement): { x: number; y: number; height: number } {
   const frame = body.getBoundingClientRect();
-  // From the end, so the length of the answer costs nothing.
+  // From the end, so the length of the answer costs nothing. Only what is hidden inside the body does not count: a dialog hides the
+  // whole page from a screen reader.
   const last = document
-    .createTreeWalker(body, NodeFilter.SHOW_TEXT, (node) =>
-      !node.textContent?.trim() || node.parentElement?.closest("[aria-hidden='true'], .fui-sr-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-    )
+    .createTreeWalker(body, NodeFilter.SHOW_TEXT, (node) => {
+      const hidden = node.parentElement?.closest("[aria-hidden='true'], .fui-sr-only");
+      return !node.textContent?.trim() || (hidden && body.contains(hidden)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    })
     .lastChild() as Text | null;
   const style = getComputedStyle(body);
   const letters = (Number.parseFloat(style.fontSize) || 14) * 1.3;
