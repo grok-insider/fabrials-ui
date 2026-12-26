@@ -17,6 +17,16 @@ npm install @fabrials/ui @fabrials/ai-ui
 
 The theme is a class on the root element: `<html class="dark">` is the dark one, and without it the page is light. An app with Tailwind CSS 4 has two more imports, which are under [Styles, layers and fonts](#styles-layers-and-fonts).
 
+The page itself is yours to style, and the controls take its typeface. To give it the type and the colours of the theme:
+
+```css
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--fui-font-sans);
+}
+```
+
 ## With shadcn
 
 Start with shadcn on **Base UI**: Fabrials UI builds on its composition API, like shadcn's Nova styles. For a new app, create it with the Fabrials style:
@@ -100,6 +110,23 @@ For example, after `init` and `add @fabrials/button @fabrials/mcp-dashboard`, a 
 | A WebMCP or MCP block | Its source in `components/webmcp/` and helpers in `lib/mcp/` and `lib/webmcp/` |
 
 Components import `@fabrials/ui` directly as well. Use the package in new code; use the shims where code expects shadcn's paths.
+
+## What each address holds
+
+| Import from | What it holds | Install too |
+| --- | --- | --- |
+| `@fabrials/ui` | The components, the hooks, and the helpers a page calls, such as `formatBytes` | |
+| `@fabrials/ui/moon` | The phase of the moon on a date, and the paths that draw it | |
+| `@fabrials/ui/dither` | Pictures in the dots of a printed page: the fields, the ramps and the fit | |
+| `@fabrials/ui/carousel` | `Carousel` and its parts | `embla-carousel-react` |
+| `@fabrials/ui/resizable` | `ResizablePanelGroup` and its parts | `react-resizable-panels` |
+| `@fabrials/ui/spreadsheet` | `readSpreadsheet`, which opens an XLSX, CSV or TSV file as the `workbook` of a `Spreadsheet` | |
+| `@fabrials/ui/export` | Downloading a file, turning a chart into a PNG, and copying text or a picture | |
+| `@fabrials/ui/button-variants` | `buttonVariants`, the classes of a button for a link | |
+| `@fabrials/ai-ui` | Chat, agents and accounts | |
+| `@fabrials/ai-ui/markdown` | What a Markdown renderer asks before it draws: callouts, mathematics, direction | |
+
+The two libraries are optional peers: an app that does not import their address has no copy of them. Install the library first. When it is missing, Next.js stops the build, but the production build of Vite can pass, and the page then fails when it opens.
 
 ## Styles, layers and fonts
 

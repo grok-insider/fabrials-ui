@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
-import { uiCatalog } from "../../apps/site/lib/ui-catalog";
+import { uiCatalog, uiLibraries } from "../../apps/site/lib/ui-catalog";
 import { subpaths } from "../../scripts/subpaths.mjs";
 
-// What the packages publish is written down in three places, and each drifts the moment a piece lands without it: the migration
-// note, which a product reads before it upgrades, the table of the agent skill, and the catalogue of the site. This test holds the
-// three to the sources. While a release is being made its parts write what these documents will say in
+// What the packages publish is written down in four places, and each drifts the moment a piece lands without it: the migration
+// note, which a product reads before it upgrades, the table of the agent skill, the catalogue of the site and its installation
+// guide. This test holds the four to the sources. While a release is being made its parts write what these documents will say in
 // `docs/notes-0.14/<area>.md`; the folder goes when the notes are folded in.
 
 const root = resolve(import.meta.dirname, "../..");
@@ -64,4 +64,10 @@ test("everything a product can call or render is in the skill's table or in the 
 test("what a page of the catalogue says to import is there to import", () => {
   for (const { slug, package: address, exports } of uiCatalog)
     assert.deepEqual(exports.filter((name) => !now[address]!.includes(name)), [], `${slug}, from ${address}`);
+});
+
+test("the installation guide has a row for each address, with the library an app installs to use it", () => {
+  const rows = [...read("apps/site/content/installation.mdx").matchAll(/^\| `(@fabrials\/\S+)` \|[^|]*\| (?:`(.+)` )?\|$/gm)];
+  const library = (address: string) => uiLibraries[address as keyof typeof uiLibraries]?.replace(/@[^@]*$/, "");
+  assert.deepEqual(rows.map(([, address, name]) => [address, name]), addresses.map(({ specifier }) => [specifier, library(specifier)]));
 });
