@@ -7,7 +7,7 @@
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
     "@fabrials/ui@^0.13.0",
-    "react-resizable-panels@^4.27.7"
+    "react-resizable-panels@^4.18.1"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"
