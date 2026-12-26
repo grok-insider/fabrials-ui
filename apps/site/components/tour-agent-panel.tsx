@@ -2,8 +2,7 @@ import { Braces, UserRound } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Timeline, TimelineItem } from "@fabrials/ui";
 import { euros } from "@/components/playground/parts";
 import { coffeeTotal } from "@/lib/coffee-demo";
-import { tourCues, tourSnapshot } from "@/lib/coffee-tour";
-import { landingPrompt, landingPromptLength, landingPromptStart } from "@/lib/landing-tour";
+import { tourCues, tourPrompt, tourPromptLength, tourPromptStart, tourSnapshot } from "@/lib/coffee-tour";
 
 type Step = { at: number; title: string; call?: string; result?: string };
 
@@ -22,7 +21,7 @@ const steps: Step[] = [
 
 /** What the agent of the tour has done so far. It follows the narration both ways. */
 export function TourAgentPanel({ time }: { time: number }) {
-  const typed = landingPromptLength(time);
+  const typed = tourPromptLength(time);
   return (
     <Card aria-label="Inside the agent">
       <CardHeader>
@@ -30,17 +29,17 @@ export function TourAgentPanel({ time }: { time: number }) {
         <CardDescription>The calls it makes, as the narration gets to them.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5 text-sm">
-        {time < landingPromptStart ? (
+        {time < tourPromptStart ? (
           <p className="m-0 text-muted-foreground">Waiting for a request.</p>
         ) : (
           <p className="m-0 rounded-plate bg-fill px-4 py-3">
-            <span className="sr-only">{landingPrompt}</span>
+            <span className="sr-only">{tourPrompt}</span>
             <span aria-hidden className="motion-reduce:hidden">
-              <span data-tour-typed>{landingPrompt.slice(0, typed)}</span>
-              <span className="invisible">{landingPrompt.slice(typed)}</span>
+              <span data-tour-typed>{tourPrompt.slice(0, typed)}</span>
+              <span className="invisible">{tourPrompt.slice(typed)}</span>
             </span>
             <span aria-hidden className="hidden motion-reduce:inline">
-              {landingPrompt}
+              {tourPrompt}
             </span>
           </p>
         )}
