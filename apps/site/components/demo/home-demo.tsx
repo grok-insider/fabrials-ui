@@ -8,8 +8,7 @@ import { coffeeColumns, coffeeFacts, coffeeNote, coffeeRows } from "@/components
 import { Facts } from "@/components/playground/parts";
 import { TourAgentPanel } from "@/components/tour-agent-panel";
 import { Comparison } from "@/registry/components/comparison";
-import { tourSnapshot } from "@/lib/coffee-tour";
-import { landingTourDuration as tourDuration } from "@/lib/landing-tour";
+import { tourDuration, tourSnapshot } from "@/lib/coffee-tour";
 import captions from "@/video/remotion/captions.json";
 import timing from "@/video/remotion/timing.json";
 
@@ -36,11 +35,11 @@ const chapters = [
 ].map((chapter, index) => ({
   ...chapter,
   start: timing.scenes[index]!.from / timing.fps,
-  end: Math.min(tourDuration, timing.scenes[index + 1]!.from / timing.fps),
+  end: timing.scenes[index + 1]!.from / timing.fps,
 }));
 
 /** What the narration has changed in the shop. Drawn again at a cue, and not with every frame of the clock. */
-const TourShop = memo(function TourShop({ compared, id, filter }: Omit<ReturnType<typeof tourSnapshot>, "review">) {
+const TourShop = memo(function TourShop({ compared, id, filter }: ReturnType<typeof tourSnapshot>) {
   const needs = compared ? { width: 32, fitting: "58 mm" } : null;
   return (
     <>

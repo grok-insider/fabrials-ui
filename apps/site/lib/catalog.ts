@@ -5,8 +5,9 @@ export interface CatalogItem {
   description: string;
   files: string[];
   exports: string[];
-  /** Name, type and what it does, where `backticks` mark code. */
+  /** Name, type and what it does. Here and in the note, `backticks` mark code. */
   props: [string, string, string][];
+  /** What it takes care of, and what is left to the app. */
   note: string;
 }
 
@@ -39,7 +40,7 @@ export const catalog: CatalogItem[] = [
       ["useWebMCPTool", "(tool, enabled = true) => void", "Offers a tool while the component is on the page and `enabled` is true."],
       ["useWebMCP", "() => { tools, executions, support, error, run, cancel, clearHistory }", "The tools on offer, the calls so far and `run`, which calls one by hand."],
     ],
-    note: "A person can do everything in a browser without WebMCP. A tool checks its arguments against its schema before it runs. When the browser refuses one, error says why.",
+    note: "A person can do everything in a browser without WebMCP. A tool checks its arguments against its schema before it runs. When the browser refuses one, `error` says why.",
   },
   {
     slug: "webmcp-form",
@@ -82,7 +83,7 @@ export const catalog: CatalogItem[] = [
       ["children", "ReactNode", "The words on the button."],
       ["disabled", "boolean = false", "Turns the button off."],
     ],
-    note: "A second press while it works does nothing. To run a tool of the page, call useWebMCP().run in the action.",
+    note: "A second press while it works does nothing. To run a tool of the page, call `useWebMCP().run` in the action.",
   },
   {
     slug: "arguments-form",
@@ -116,7 +117,7 @@ export const catalog: CatalogItem[] = [
       ["pageSize", "number = 5", "How many rows a page has."],
       ["SearchFilter", "{ query, onQueryChange, filter, onFilterChange, options, placeholder }", "A search field and, with `options`, a select beside it."],
     ],
-    note: "The table keeps its order and its page. The search, the filter and the selection are yours, so that a tool can change them too. Use BulkActions for what to do with the rows that are picked.",
+    note: "The table keeps its order and its page. The search, the filter and the selection are yours, so that a tool can change them too. Use `BulkActions` for what to do with the rows that are picked.",
   },
   {
     slug: "date-range",
@@ -182,7 +183,7 @@ export const catalog: CatalogItem[] = [
       ["readResource", "(uri: string) => Promise<unknown>", "Reads a resource."],
       ["getPrompt", "(name, args) => Promise<unknown>", "Fills in a prompt."],
     ],
-    note: "These are what useMCPClient returns, beside the tools, the resources, the prompts and the state of the connection. It is the official SDK, version 2, which asks for 2026-07-28 first. It does not take part in tasks, skills or MCP apps.",
+    note: "These are what `useMCPClient` returns, beside the tools, the resources, the prompts and the state of the connection. It is the official SDK, version 2, which asks for 2026-07-28 first. It does not take part in tasks, skills or MCP apps.",
   },
   {
     slug: "connection-panel",
@@ -291,7 +292,7 @@ export const catalog: CatalogItem[] = [
     files: ["registry/components/mcp-dashboard.tsx"],
     exports: ["MCPDashboard", "MCPDashboardContent"],
     props: [["defaultEndpoint", "string", "The address to start with."]],
-    note: "It has a connection of its own. Inside an MCPProvider that the rest of the page uses too, draw MCPDashboardContent.",
+    note: "It has a connection of its own. Inside an `MCPProvider` that the rest of the page uses too, draw `MCPDashboardContent`.",
   },
   {
     slug: "server-connector",

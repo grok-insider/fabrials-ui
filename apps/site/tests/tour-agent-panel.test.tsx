@@ -2,8 +2,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { TourAgentPanel } from "@/components/tour-agent-panel";
-import { tourCues } from "@/lib/coffee-tour";
-import { landingPrompt, landingPromptStart } from "@/lib/landing-tour";
+import { tourCues, tourPrompt, tourPromptStart } from "@/lib/coffee-tour";
 afterEach(cleanup);
 
 it("follows the narration both ways: its calls, the person's correction and the totals", () => {
@@ -25,11 +24,11 @@ it("types the request as it is told, and keeps the place of the words that are t
   const { container, rerender } = render(<TourAgentPanel time={0} />);
   const typed = () => container.querySelector("[data-tour-typed]");
   expect(typed()).toBeNull();
-  rerender(<TourAgentPanel time={landingPromptStart + 2.5} />);
+  rerender(<TourAgentPanel time={tourPromptStart + 2.5} />);
   const words = typed()!.textContent!;
   expect(words.length).toBeGreaterThan(10);
   expect(words).not.toContain("accessories");
-  expect(words + typed()!.nextElementSibling!.textContent).toBe(landingPrompt);
-  rerender(<TourAgentPanel time={landingPromptStart + 6} />);
-  expect(typed()!.textContent).toBe(landingPrompt);
+  expect(words + typed()!.nextElementSibling!.textContent).toBe(tourPrompt);
+  rerender(<TourAgentPanel time={tourPromptStart + 6} />);
+  expect(typed()!.textContent).toBe(tourPrompt);
 });

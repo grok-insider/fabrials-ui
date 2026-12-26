@@ -29,7 +29,7 @@ export function Scenario({ slug, title, description }: { slug: string; title: st
   const router = useRouter();
   const Demo = demos[slug]!;
 
-  // Until 0.14 the scenarios shared one address, each after its own #, and the settings were the instrument lab.
+  // An old link says /playground#explorer, and calls the settings the instrument lab.
   useEffect(() => {
     const asked = window.location.hash.slice(1).replace("instrument-lab", "settings");
     if (asked !== slug && Object.hasOwn(demos, asked)) router.replace(`/playground/${asked}`);

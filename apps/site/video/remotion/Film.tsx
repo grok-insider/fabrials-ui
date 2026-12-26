@@ -12,7 +12,7 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { FilmComparison } from "./film-comparison";
-import { CoffeeMachine } from "../../components/coffee-machine";
+import { CoffeeMachine } from "./coffee-machine";
 import {
   selectionMotion as motion,
   easeBetween,
