@@ -40,7 +40,7 @@ No sentence of `DESIGN.md` stops being true. One could be added to "The registry
 
 ## Catalogue
 
-- `lib/catalog.ts`: the description, the props and the note of the twenty entries are written again, and what had no row has one (`useWebMCPTool`, `toolField`, `SearchFilter`, `readResource`, `getPrompt`…). No slug, file or export changes, so no page moves. "Resources & prompts" is "Resources and prompts".
+- `lib/catalog.ts`: the description, the props and the note of the twenty entries are written again, and what had no row has one (`useWebMCPTool`, `toolField`, `SearchFilter`, `readResource`, `getPrompt`…). No slug, file or export changes, so no page moves. "Resources & prompts" is "Resources and prompts". A note marks code with backticks, as a prop does.
 - `lib/ui-catalog.ts` is untouched.
 - Two pages have a preview of their own: `elicitation-dialog` asks a question, and `resource-explorer` reads a resource and gets a prompt. Both showed the whole console.
 
