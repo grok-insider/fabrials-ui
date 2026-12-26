@@ -15,6 +15,13 @@ it("every component stands once in the index, under a group that says in a sente
   }
 });
 
+it("what a component is for is one sentence, short enough to choose by", () => {
+  for (const { slug, description } of [...uiCatalog, ...catalog]) {
+    expect(description, slug).toMatch(/^.{10,99}\.$/);
+    expect(description, slug).not.toMatch(/[.?!] \p{Lu}/u);
+  }
+});
+
 it("the index opens with what people come for, and a group is in alphabetical order there and in the list", () => {
   expect(componentSections[0]!.name).toBe("Controls");
   const groups = [...componentSections.map((section) => section.items), ...docsRoots.slice(1).flatMap((root) => root.groups.map((group) => group.pages))];

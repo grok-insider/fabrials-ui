@@ -3016,7 +3016,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "package-install",
     "Package install",
     "Text and code",
-    "A command in npm, pnpm, yarn and bun. Choosing one switches every command on the page.",
+    "A command in npm, pnpm, yarn and bun, where choosing one switches every command on the page.",
     ["PackageInstall"],
     [
       ["command", "string", "Without the runner: shadcn@latest add @fabrials/button."],
