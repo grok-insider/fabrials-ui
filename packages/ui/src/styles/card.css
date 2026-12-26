@@ -284,7 +284,8 @@
     font-weight: var(--fui-weight-semibold);
   }
   /* A mark written on a line of its own after the words touches them: JSX takes the space between the two away. */
-  .fui-item-title > :is(.fui-badge, .fui-status) {
+  .fui-item-title > .fui-badge,
+  .fui-item-title > .fui-status {
     margin-inline-start: var(--fui-space-2);
   }
   .fui-item-description {

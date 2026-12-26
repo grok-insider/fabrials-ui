@@ -587,4 +587,11 @@ test.describe("under a finger", () => {
     expect(sizes.menu).toBeGreaterThanOrEqual(44);
     expect(sizes.iconOnly).toBeGreaterThan(0);
   });
+
+  test("what has an edge stands as far from its side as the send key from the other", async ({ page }) => {
+    await open(page);
+    const composer = page.locator(".fui-composer").filter({ has: page.getByRole("group", { name: "What the question may look at" }) });
+    const [box, choice, send] = await Promise.all([composer, composer.locator(".fui-toggle-group"), composer.locator(".fui-composer-send")].map((part) => part.boundingBox()));
+    expect(choice!.x - box!.x).toBeCloseTo(box!.x + box!.width - (send!.x + send!.width), 1);
+  });
 });
