@@ -6,7 +6,7 @@
   "description": "Two dates to type, and one calendar to choose them both.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.14.0",
+    "@fabrials/ui@^0.14.0-rc.1",
     "lucide-react@^1.95.0"
   ],
   "registryDependencies": [

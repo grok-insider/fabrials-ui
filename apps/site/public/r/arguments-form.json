@@ -6,7 +6,7 @@
   "description": "Fields made from the schema of a tool, or a place for JSON where fields would not do.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.14.0",
+    "@fabrials/ui@^0.14.0-rc.1",
     "ajv-formats@^3.0.1",
     "ajv@^8.20.0"
   ],

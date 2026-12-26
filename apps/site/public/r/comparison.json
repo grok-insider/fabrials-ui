@@ -6,7 +6,7 @@
   "description": "Options side by side, with the one to choose and the rows that decide it marked.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.14.0"
+    "@fabrials/ui@^0.14.0-rc.1"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json",

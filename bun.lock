@@ -83,16 +83,16 @@
     },
     "packages/ai-ui": {
       "name": "@fabrials/ai-ui",
-      "version": "0.14.0",
+      "version": "0.14.0-rc.1",
       "peerDependencies": {
-        "@fabrials/ui": "0.14.0",
+        "@fabrials/ui": "0.14.0-rc.1",
         "react": "^19",
         "react-dom": "^19",
       },
     },
     "packages/ui": {
       "name": "@fabrials/ui",
-      "version": "0.14.0",
+      "version": "0.14.0-rc.1",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "lucide-react": "^1.95.0",

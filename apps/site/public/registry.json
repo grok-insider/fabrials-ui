@@ -9,7 +9,7 @@
       "title": "Fabrials styles",
       "description": "Installs @fabrials/ui and imports its tokens, IBM Plex and component styles. Every Fabrials block and shim depends on it.",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [],
       "meta": {
@@ -25,7 +25,7 @@
       "title": "Fabrials UI",
       "description": "Sets a shadcn app up for Fabrials UI: Base UI primitives, the @fabrials registry, the styles, IBM Plex and the Highstorm palette in light and dark.",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -52,7 +52,7 @@
       "description": "Options side by side, with the one to choose and the rows that decide it marked.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -117,7 +117,7 @@
       "description": "An HTML form that a person sends, and that an agent in the browser can fill in.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -147,7 +147,7 @@
       "description": "Says whether an agent in this browser can reach the tools of the page.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -177,7 +177,7 @@
       "description": "Runs one thing at a time, shows that it is working and says what went wrong.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -207,7 +207,7 @@
       "description": "Fields made from the schema of a tool, or a place for JSON where fields would not do.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
       ],
@@ -244,7 +244,7 @@
       "description": "A table to search, sort and pick from, for records that are already in the browser.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
@@ -271,7 +271,7 @@
       "description": "Two dates to type, and one calendar to choose them both.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "lucide-react@^1.95.0"
       ],
       "registryDependencies": [
@@ -297,7 +297,7 @@
       "description": "A form in steps that a tool can fill in and a person finishes.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -327,7 +327,7 @@
       "description": "Asks before an action runs, and shows what it is about to do.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -390,7 +390,7 @@
       "description": "The address of a server and how to sign in to it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "@modelcontextprotocol/client@2.6.0"
       ],
       "registryDependencies": [
@@ -431,7 +431,7 @@
       "description": "The tools of a server, to search and to go through with the arrow keys.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
       ],
@@ -474,7 +474,7 @@
       "description": "What one tool does, and a form to run it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
       ],
@@ -517,7 +517,7 @@
       "description": "What a tool, a resource or a prompt gave back: text, pictures, sound or JSON.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -543,7 +543,7 @@
       "description": "The calls of a session: who made each one, how it goes and what came back.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json",
@@ -579,7 +579,7 @@
       "description": "What a server asks a person in the middle of a call.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
@@ -638,7 +638,7 @@
       "description": "What a server lets you read, and the prompts it has ready.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
@@ -687,7 +687,7 @@
       "description": "A console for any MCP server, with the pieces of this section already together.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "@modelcontextprotocol/client@2.6.0",
         "ajv-formats@^3.0.1",
         "ajv@^8.20.0"
@@ -800,7 +800,7 @@
       "description": "shadcn's accordion, backed by @fabrials/ui. Questions and details that open in place.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -825,7 +825,7 @@
       "description": "shadcn's alert, backed by @fabrials/ui. A notice that stays on the page.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -850,7 +850,7 @@
       "description": "shadcn's alert-dialog, backed by @fabrials/ui. A confirmation for a destructive or hard-to-undo action.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -875,7 +875,7 @@
       "description": "shadcn's aspect-ratio, backed by @fabrials/ui.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -900,7 +900,7 @@
       "description": "shadcn's avatar, backed by @fabrials/ui. A person or account, with initials when there is no image.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -925,7 +925,7 @@
       "description": "shadcn's badge, backed by @fabrials/ui. A short fact as a tag, such as a version or a count; a state on its own is a StatusDot.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -950,7 +950,7 @@
       "description": "shadcn's breadcrumb, backed by @fabrials/ui. Where the page sits, with a way back up.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -975,7 +975,7 @@
       "description": "shadcn's button, backed by @fabrials/ui. What starts an action: one primary for each task, and quieter ones beside it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1000,7 +1000,7 @@
       "description": "shadcn's button-group, backed by @fabrials/ui. Related actions that belong to one choice.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1025,7 +1025,7 @@
       "description": "shadcn's calendar, backed by @fabrials/ui. A month grid for a date or a range.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1050,7 +1050,7 @@
       "description": "shadcn's card, backed by @fabrials/ui. A bounded summary of one subject.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1075,7 +1075,7 @@
       "description": "shadcn's carousel, backed by @fabrials/ui. A sideways list of peer items, such as citations.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "embla-carousel-react@^8.6.0"
       ],
       "registryDependencies": [
@@ -1101,7 +1101,7 @@
       "description": "shadcn's checkbox, backed by @fabrials/ui. A binary choice that can sit in a form or a selection list.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1126,7 +1126,7 @@
       "description": "shadcn's collapsible, backed by @fabrials/ui. A panel opened from somewhere else: a row that shows its work, a button of a toolbar.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1151,7 +1151,7 @@
       "description": "shadcn's combobox, backed by @fabrials/ui. A text field that filters a list of known values.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1176,7 +1176,7 @@
       "description": "shadcn's command, backed by @fabrials/ui. A list to search and run with the keyboard, in the page or as the palette over it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1201,7 +1201,7 @@
       "description": "shadcn's context-menu, backed by @fabrials/ui. The actions of a row or an object, at the pointer.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1226,7 +1226,7 @@
       "description": "shadcn's dialog, backed by @fabrials/ui. A modal task with a title, an explanation and explicit actions.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1251,7 +1251,7 @@
       "description": "shadcn's direction, backed by @fabrials/ui. Tells Base UI the reading direction, for right-to-left interfaces.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1276,7 +1276,7 @@
       "description": "shadcn's drawer, backed by @fabrials/ui. A sheet from the bottom edge of a phone that a finger pulls down.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1301,7 +1301,7 @@
       "description": "shadcn's dropdown-menu, backed by @fabrials/ui. The actions and settings of one thing, behind a button.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1326,7 +1326,7 @@
       "description": "shadcn's field, backed by @fabrials/ui. The name of a control, a line about it and what went wrong, tied to the control inside.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1351,7 +1351,7 @@
       "description": "shadcn's hover-card, backed by @fabrials/ui. A preview of what is behind a link, on hover and on keyboard focus.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1376,7 +1376,7 @@
       "description": "shadcn's input, backed by @fabrials/ui. A single-line text field for names, identifiers and short values.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1401,7 +1401,7 @@
       "description": "shadcn's input-group, backed by @fabrials/ui. A field with an addon or an action attached to it.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1426,7 +1426,7 @@
       "description": "shadcn's input-otp, backed by @fabrials/ui. A verification code in separate slots.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1451,7 +1451,7 @@
       "description": "shadcn's item, backed by @fabrials/ui. A record as a row: a picture, a title and its detail, and what can be done with it at the end.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1476,7 +1476,7 @@
       "description": "shadcn's kbd, backed by @fabrials/ui. A key as a small flat keycap, for the hint of a shortcut.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1501,7 +1501,7 @@
       "description": "shadcn's label, backed by @fabrials/ui. The visible name of a control.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1526,7 +1526,7 @@
       "description": "shadcn's native-select, backed by @fabrials/ui. The browser's own select, styled, for long lists and forms that must work without JavaScript.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1551,7 +1551,7 @@
       "description": "shadcn's navigation-menu, backed by @fabrials/ui. The top-level links of a site, with one panel of related links.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1576,7 +1576,7 @@
       "description": "shadcn's pagination, backed by @fabrials/ui. Pages of a long collection.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1601,7 +1601,7 @@
       "description": "shadcn's popover, backed by @fabrials/ui. A small panel beside its button: a few choices, or one thing to read.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1626,7 +1626,7 @@
       "description": "shadcn's progress, backed by @fabrials/ui. How far a task has gone: a bar, a ring or steps, and a light while the total is not known.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1651,7 +1651,7 @@
       "description": "shadcn's radio-group, backed by @fabrials/ui. One choice from a short list that stays visible.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1676,7 +1676,7 @@
       "description": "shadcn's resizable, backed by @fabrials/ui. Panes with draggable, keyboard-operable handles: navigation, list and reader.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0",
+        "@fabrials/ui@^0.14.0-rc.1",
         "react-resizable-panels@^4.18.1"
       ],
       "registryDependencies": [
@@ -1702,7 +1702,7 @@
       "description": "shadcn's scroll-area, backed by @fabrials/ui. A region that scrolls inside the page, with a slim thumb and a fade where there is more.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1727,7 +1727,7 @@
       "description": "shadcn's select, backed by @fabrials/ui. A closed list of options, for one of them or for several.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1752,7 +1752,7 @@
       "description": "shadcn's separator, backed by @fabrials/ui. A hairline between two groups.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1777,7 +1777,7 @@
       "description": "shadcn's sheet, backed by @fabrials/ui. A side panel for filters and secondary tasks.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1802,7 +1802,7 @@
       "description": "shadcn's sidebar, backed by @fabrials/ui. The persistent navigation of an operational app.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1827,7 +1827,7 @@
       "description": "shadcn's skeleton, backed by @fabrials/ui. A grey block where something will be, during the first load.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1852,7 +1852,7 @@
       "description": "shadcn's slider, backed by @fabrials/ui. A value or a range on a track, with ruler marks.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1877,7 +1877,7 @@
       "description": "shadcn's sonner, backed by @fabrials/ui.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1902,7 +1902,7 @@
       "description": "shadcn's spinner, backed by @fabrials/ui. The one busy mark: a light that goes round a ring of eight cells.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1927,7 +1927,7 @@
       "description": "shadcn's switch, backed by @fabrials/ui. An immediate on or off setting.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1952,7 +1952,7 @@
       "description": "shadcn's table, backed by @fabrials/ui. Records as rows: a caption, column heads, row names and numbers that line up.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -1977,7 +1977,7 @@
       "description": "shadcn's tabs, backed by @fabrials/ui. Switch between peer views of the same subject.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -2002,7 +2002,7 @@
       "description": "shadcn's textarea, backed by @fabrials/ui. A multi-line field for notes, prompts and messages.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -2027,7 +2027,7 @@
       "description": "shadcn's toggle, backed by @fabrials/ui. One key that stays on, on its own.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -2052,7 +2052,7 @@
       "description": "shadcn's toggle-group, backed by @fabrials/ui. A segmented choice for ranges and views.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"
@@ -2077,7 +2077,7 @@
       "description": "shadcn's tooltip, backed by @fabrials/ui. A few words about a control, on hover and on keyboard focus.",
       "author": "Fabrials <admin@grokinsider.net>",
       "dependencies": [
-        "@fabrials/ui@^0.14.0"
+        "@fabrials/ui@^0.14.0-rc.1"
       ],
       "registryDependencies": [
         "https://ui.fabrials.com/r/styles.json"

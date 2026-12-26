@@ -6,7 +6,7 @@
   "description": "shadcn's table, backed by @fabrials/ui. Records as rows: a caption, column heads, row names and numbers that line up.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.14.0"
+    "@fabrials/ui@^0.14.0-rc.1"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json"

@@ -6,7 +6,7 @@
   "description": "The calls of a session: who made each one, how it goes and what came back.",
   "author": "Fabrials <admin@grokinsider.net>",
   "dependencies": [
-    "@fabrials/ui@^0.14.0"
+    "@fabrials/ui@^0.14.0-rc.1"
   ],
   "registryDependencies": [
     "https://ui.fabrials.com/r/styles.json",
