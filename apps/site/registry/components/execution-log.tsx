@@ -42,7 +42,8 @@ export function ExecutionLog({
   const latest = executions[0];
   return (
     <section ref={log} tabIndex={-1} aria-label="Activity" className="outline-none">
-      <header className="flex min-h-8 items-center justify-between gap-2">
+      {/* As tall as its title, whatever the key beside it is. */}
+      <header className="mb-2.5 flex h-6 items-center justify-between gap-2">
         <h3 className="m-0 text-sm font-semibold">
           Activity {latest && <span className="font-normal text-muted-foreground">{executions.length}</span>}
         </h3>
@@ -73,7 +74,7 @@ export function ExecutionLog({
             <code className="font-mono text-[13px]">{execution.name}</code>
             <span className="block text-xs font-normal text-muted-foreground">{sourceLabels?.[execution.source] ?? SOURCES[execution.source]}</span>
           </DisclosureSummary>
-          <DisclosurePanel className="grid gap-4">
+          <DisclosurePanel className="grid grid-cols-1 gap-4">
             {execution.status === "running" && (
               <div className="flex items-end justify-between gap-4">
                 {execution.progress?.total ? (
@@ -104,12 +105,7 @@ export function ExecutionLog({
             {Object.keys(execution.args).length > 0 && (
               <div>
                 <h4 className={PART}>Arguments</h4>
-                <CodePanel
-                  bare
-                  language="json"
-                  code={JSON.stringify(execution.args, null, 2)}
-                  className="bg-[var(--fui-surface-inset)]"
-                />
+                <CodePanel bare language="json" code={JSON.stringify(execution.args, null, 2)} />
               </div>
             )}
             {execution.result !== undefined && (

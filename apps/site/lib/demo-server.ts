@@ -200,6 +200,7 @@ export function createDemoServer() {
     "catalog",
     "fabrials://catalog",
     {
+      title: "Catalog",
       description: "Every project of the example catalog.",
       mimeType: "application/json",
     },
@@ -216,7 +217,7 @@ export function createDemoServer() {
   server.registerResource(
     "project",
     new ResourceTemplate("fabrials://project/{id}", { list: undefined }),
-    { description: "One project, by its ID.", mimeType: "application/json" },
+    { title: "Project", description: "One project, by its ID.", mimeType: "application/json" },
     async (uri, vars) => ({
       contents: [
         {

@@ -76,7 +76,7 @@ export function Wizard({
         )}
       </CardContent>
       <ActionBar
-        className="ps-5"
+        className="px-5"
         start={
           <span id={`${id}-step`} className="text-sm text-muted-foreground">
             Step {index + 1} of {steps.length}

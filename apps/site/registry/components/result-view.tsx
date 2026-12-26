@@ -16,10 +16,10 @@ export function safeUrl(value: unknown): string | undefined {
 /** Text to copy exactly, 24rem tall at most. A very long one is not highlighted: that would be an element for every word. */
 function Code({ text, language }: { text: string; language?: string }) {
   return (
-    <CodePanel bare code={text} language={language} className="bg-[var(--fui-surface-inset)] [&>pre]:max-h-96">
+    <CodePanel bare code={text} language={language} className="[&>pre]:max-h-96">
       {text.length > 50_000 ? (
         <code>
-          <span className="fui-code-line">{text}</span>
+          <span>{text}</span>
         </code>
       ) : undefined}
     </CodePanel>

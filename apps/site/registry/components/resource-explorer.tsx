@@ -6,14 +6,19 @@ import { ArgumentsForm } from "@/registry/components/arguments-form";
 import { ResultView } from "@/registry/components/result-view";
 import { errorMessage, type JsonSchema } from "@/registry/mcp/types";
 
-type OfferProps = Omit<ComponentProps<typeof Disclosure>, "title"> & { title: string; description?: string; address?: string };
+type OfferProps = Omit<ComponentProps<typeof Disclosure>, "title"> & {
+  name: string;
+  title?: string;
+  description?: string;
+  address?: string;
+};
 
 /** One thing the server offers: a row with what it is, and under it what it asks for or what it holds. */
-function Offer({ title, description, address, children, ...props }: OfferProps) {
+function Offer({ name, title, description, address, children, ...props }: OfferProps) {
   return (
     <Disclosure className="border-t border-separator first:border-t-0" {...props}>
       <DisclosureSummary>
-        {title}
+        {title ?? <code className="font-mono text-[0.92em]">{name}</code>}
         {description && <span className="block text-xs font-normal text-muted-foreground">{description}</span>}
         {address && <code className="block font-mono text-xs font-normal [overflow-wrap:anywhere] text-muted-foreground">{address}</code>}
       </DisclosureSummary>
@@ -83,12 +88,13 @@ export function ResourceExplorer({
   if (!resources.length && !templates.length) return <p className="m-0 text-sm text-muted-foreground">This server has no resources.</p>;
   return (
     <Card className="py-1">
-      {resources.map(({ name, title = name, description, uri }) => (
-        <ReadOffer key={uri} title={title} description={description} address={uri} read={() => onRead(uri)} />
+      {resources.map(({ name, title, description, uri }) => (
+        <ReadOffer key={uri} name={name} title={title} description={description} address={uri} read={() => onRead(uri)} />
       ))}
-      {templates.map(({ name, title = name, description, uriTemplate }) => (
+      {templates.map(({ name, title, description, uriTemplate }) => (
         <FormOffer
           key={uriTemplate}
+          name={name}
           title={title}
           description={description}
           address={uriTemplate}
@@ -117,9 +123,10 @@ export function PromptCatalog({
   if (!prompts.length) return <p className="m-0 text-sm text-muted-foreground">This server has no prompts.</p>;
   return (
     <Card className="py-1">
-      {prompts.map(({ name, title = name, description, arguments: fields = [] }) => (
+      {prompts.map(({ name, title, description, arguments: fields = [] }) => (
         <FormOffer
           key={name}
+          name={name}
           title={title}
           description={description}
           submitLabel="Get prompt"

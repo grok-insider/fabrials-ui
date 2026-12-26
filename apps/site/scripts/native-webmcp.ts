@@ -8,12 +8,12 @@ if (!executablePath)
 const browser = await chromium.launch({
   executablePath,
   headless: true,
-  args: ["--enable-features=WebMCPTesting", "--enable-blink-features=WebMCP"],
+  args: ["--enable-features=WebMCPTesting", "--enable-blink-features=WebMCP,DeclarativeWebMCP"],
 });
 type NativeTool = { name: string };
 type NativeModelContext = {
   getTools: () => Promise<NativeTool[]>;
-  executeTool: (tool: NativeTool, args: string) => Promise<unknown>;
+  executeTool: (tool: NativeTool, args: object) => Promise<unknown>;
 };
 try {
   const page = await browser.newPage();
@@ -47,7 +47,7 @@ try {
           tool = (await context.getTools()).find((t) => t.name === name);
         }
         if (!tool) throw new Error(`Missing native tool ${name}`);
-        return context.executeTool(tool, JSON.stringify(args));
+        return context.executeTool(tool, args);
       },
       { name, args },
     );
@@ -140,17 +140,17 @@ try {
     const tools = await context.getTools();
     const filter = tools.find((t) => t.name === "filter_projects");
     if (!filter) throw new Error("Native registration missing.");
-    const result = await context.executeTool(
-      filter,
-      JSON.stringify({ category: "Data" }),
-    );
+    const result = await context.executeTool(filter, { category: "Data" });
     return { names: tools.map((t) => t.name), result };
   });
   await page.waitForFunction(
     () => document.querySelectorAll("main tbody tr").length === 3,
   );
   assert.equal(await page.locator("main tbody tr").count(), 3);
-  await page.getByRole("link", { name: "Documentation", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Documentation", exact: true })
+    .click();
   await page
     .getByRole("heading", { name: "Introduction", exact: true })
     .waitFor();
@@ -178,9 +178,7 @@ try {
     .getByRole("link", { name: "Agent-ready form", exact: true })
     .first()
     .click();
-  await page
-    .getByRole("textbox", { name: "Project name", exact: true })
-    .waitFor();
+  await page.getByRole("textbox", { name: "Project name" }).waitFor();
   const declarative = await page.evaluate(async () => {
     const context = (
       document as unknown as { modelContext: NativeModelContext }
@@ -200,7 +198,7 @@ try {
       (t) => t.name === "find_project",
     )!;
     (window as unknown as { nativeCall: Promise<unknown> }).nativeCall =
-      context.executeTool(tool, JSON.stringify({ query: "Tide" }));
+      context.executeTool(tool, { query: "Tide" });
   });
   await page.waitForFunction(
     () =>

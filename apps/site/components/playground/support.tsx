@@ -163,10 +163,10 @@ function SupportQueue() {
             <CardTitle as="h3">{ticket.title}</CardTitle>
             <CardAction>{sign(ticket)}</CardAction>
             <CardDescription>
-              {ticket.id} from {ticket.customer}, {waiting(ticket)} ago
+              {ticket.id} from {ticket.customer}
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid justify-items-start gap-4 text-sm">
+          <CardContent className="grid justify-items-start gap-4 text-sm text-pretty">
             <p className="m-0">{ticket.problem}</p>
             <div>
               <h4 className="m-0 mb-1 text-xs font-normal text-muted-foreground">Proposed answer</h4>

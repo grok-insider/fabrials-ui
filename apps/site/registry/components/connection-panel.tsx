@@ -61,7 +61,7 @@ export function ConnectionPanel({
       </CardHeader>
       <CardContent className="@container">
         <form
-          className="grid gap-4"
+          className={connected ? "flex flex-wrap items-center justify-between gap-4" : "grid gap-4"}
           onSubmit={async (event) => {
             event.preventDefault();
             if (connected) return void onDisconnect();
@@ -83,14 +83,19 @@ export function ConnectionPanel({
           }}
         >
           {connected ? (
-            <p className="m-0 text-sm">
+            <div className="min-w-0 text-sm">
               <code className="font-mono text-[13px] [overflow-wrap:anywhere]">{endpoint}</code>
               {protocol && <span className="block text-muted-foreground">Protocol {protocol}</span>}
-            </p>
+            </div>
           ) : (
             <div className="grid items-start gap-3 @xl:grid-cols-[2fr_1fr_1fr]">
               <Field label="Address" required disabled={busy}>
-                <Input value={endpoint} onChange={(event) => setEndpoint(event.target.value)} placeholder="https://your-server.com/mcp" />
+                <Input
+                  className="font-mono"
+                  value={endpoint}
+                  onChange={(event) => setEndpoint(event.target.value)}
+                  placeholder="https://your-server.com/mcp"
+                />
               </Field>
               <Field label="Authentication" disabled={busy}>
                 <NativeSelect
@@ -107,19 +112,25 @@ export function ConnectionPanel({
               </Field>
               <Field label="Protocol" disabled={busy}>
                 <NativeSelect value={version} onChange={(event) => setVersion(event.target.value as typeof version)}>
-                  <option value="auto">Newest the server has</option>
+                  <option value="auto">Automatic</option>
                   <option value="current">2026-07-28</option>
                   <option value="legacy">Older handshake</option>
                 </NativeSelect>
               </Field>
               {auth === "bearer" && (
                 <Field label="Token" description="Kept in memory and gone when you leave this page." required disabled={busy}>
-                  <PasswordInput autoComplete="off" showLabel="Show token" value={token} onChange={(event) => setToken(event.target.value)} />
+                  <PasswordInput
+                    autoComplete="off"
+                    inputClassName="font-mono"
+                    showLabel="Show token"
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
+                  />
                 </Field>
               )}
               {auth === "oauth" && (
                 <Field label="Client ID" description="Left empty, this page introduces itself to the server." optional disabled={busy}>
-                  <Input value={clientId} onChange={(event) => setClientId(event.target.value)} />
+                  <Input className="font-mono" value={clientId} onChange={(event) => setClientId(event.target.value)} />
                 </Field>
               )}
             </div>

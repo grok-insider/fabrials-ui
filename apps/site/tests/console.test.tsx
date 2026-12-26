@@ -38,6 +38,18 @@ it("connects to a server, runs one of its tools and shows what came back, all by
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Connect" }));
 });
 
+it("puts a question of the server in front, and says in the log that it waits", async () => {
+  const user = userEvent.setup();
+  render(<MCPDashboard defaultEndpoint="https://demo.example/mcp" />);
+  await user.click(screen.getByRole("button", { name: "Connect" }));
+  await user.click(await screen.findByRole("option", { name: /Ask for a name/ }));
+  await user.click(screen.getByRole("button", { name: "Run tool" }));
+  const question = within(await screen.findByRole("dialog", { name: "The server needs an answer" }));
+  expect(screen.getByText("Waiting for an answer.")).toBeTruthy();
+  await user.type(question.getByRole("textbox", { name: /name/ }), "Ines{Enter}");
+  expect(await screen.findByText(/^Hello, Ines\./)).toBeTruthy();
+});
+
 it("stays out when somebody changes their mind while it connects", async () => {
   const { fetch } = globalThis;
   const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));

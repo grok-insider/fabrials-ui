@@ -93,9 +93,12 @@ export function AgentAtWork({ onRun }: { onRun?: (keys: RunKeys) => void }) {
   return (
     <div className="@container -mt-5">
       <div className="grid gap-x-6 border-t border-separator @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-        {/* The gutter of the log is outside, so its words start under the title. */}
-        <div className="-mx-(--gutter) h-[clamp(28rem,100svh-20rem,56rem)] [--gutter:1.25rem] @min-[45.5rem]:[--gutter:1.5rem] @4xl:h-[clamp(28rem,100svh-14rem,56rem)]">
-          <Conversation className="[--fui-conversation-gutter:var(--gutter)]" stickKey={run.asked.length}>
+        {/* The gutter of the log is outside, so its words start under the title. It is never wider than the page's own. */}
+        <div className="-mx-(--gutter) h-[clamp(28rem,100svh-20rem,56rem)] [--gutter:1.25rem] @4xl:h-[clamp(28rem,100svh-14rem,56rem)] @4xl:[--gutter:1.5rem]">
+          <Conversation
+            className="[--fui-conversation-gutter:var(--gutter)] [--fui-page-padding:var(--gutter)]"
+            stickKey={run.asked.length}
+          >
             <ConversationContent ref={log} align="center" measure>
               {[question, ...run.asked].map((words, turn) => {
                 const latest = turn === run.asked.length;

@@ -65,10 +65,10 @@ export function ArgumentsForm({
       }}
     >
       {flat ? (
-        <FieldGroup>
+        <FieldGroup className="empty:hidden">
           {Object.entries(flat.properties ?? {}).map(([name, field]) => {
             if (typeof field === "boolean") return null;
-            const label = field.title ?? name;
+            const label = field.title ?? <code className="font-mono text-[0.92em]">{name}</code>;
             const value = initialValues[name] ?? field.default;
             if (field.type === "boolean" && !field.enum)
               return (
@@ -121,7 +121,7 @@ export function ArgumentsForm({
             onChange={(event) => setJson(event.target.value)}
             rows={8}
             spellCheck={false}
-            className="font-mono text-[13px]"
+            className="font-mono"
           />
         </Field>
       )}

@@ -11,7 +11,9 @@ import { Comparison } from "@/registry/components/comparison";
 import { ConfirmationDialog } from "@/registry/components/confirmation-dialog";
 import { DataTable, SearchFilter } from "@/registry/components/data-explorer";
 import { DateRangePicker } from "@/registry/components/date-range";
+import { ElicitationDialog } from "@/registry/components/elicitation-dialog";
 import { ExecutionLog } from "@/registry/components/execution-log";
+import { PromptCatalog, ResourceExplorer } from "@/registry/components/resource-explorer";
 import { ResultView } from "@/registry/components/result-view";
 import { SupportBadge } from "@/registry/components/support-badge";
 import { ToolCatalog, ToolDetail } from "@/registry/components/tool-catalog";
@@ -174,6 +176,45 @@ function DateRangeDemo() {
   return <DateRangePicker value={dates} onChange={setDates} />;
 }
 
+function ElicitationDialogDemo() {
+  const [asks, setAsks] = useState(false);
+  const [answer, setAnswer] = useState("");
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Button variant="outline" onClick={() => setAsks(true)}>
+        Export the tide table
+      </Button>
+      <p role="status" className="m-0 text-sm text-muted-foreground">
+        {answer}
+      </p>
+      <ElicitationDialog
+        request={
+          asks
+            ? {
+                id: "1",
+                params: {
+                  message: "Which days go in the table?",
+                  requestedSchema: {
+                    type: "object",
+                    properties: {
+                      days: { type: "integer", title: "Days from today", minimum: 1, maximum: 31, default: 7 },
+                      nights: { type: "boolean", title: "With the hours of the night" },
+                    },
+                    required: ["days"],
+                  },
+                },
+                respond: ({ action, content }) => {
+                  setAsks(false);
+                  setAnswer(action === "accept" ? `The server got ${JSON.stringify(content)}.` : `The server was told: ${action}.`);
+                },
+              }
+            : undefined
+        }
+      />
+    </div>
+  );
+}
+
 function ExecutionLogDemo() {
   return (
     <ExecutionLog
@@ -191,6 +232,31 @@ function ExecutionLogDemo() {
         { id: "1", name: "read_project", source: "human", status: "error", startedAt: 0, args: { id: "tide" }, error: "There is no project with this id." },
       ]}
     />
+  );
+}
+
+const later = <Value,>(value: Value) => new Promise<Value>((resolve) => setTimeout(resolve, 400, value));
+
+function ResourceExplorerDemo() {
+  return (
+    <div className="grid gap-4">
+      <ResourceExplorer
+        resources={[{ name: "tides", title: "Tide table", description: "The next two tides at the north quay.", uri: "harbour://tides" }]}
+        templates={[{ name: "project", title: "Project", description: "One project, by its id.", uriTemplate: "harbour://projects/{id}" }]}
+        onRead={(uri) => {
+          const project = projects.find(({ id }) => uri.endsWith(`/${id}`));
+          if (uri !== "harbour://tides" && !project) return Promise.reject(new Error("Nothing has this address."));
+          const text = project ? JSON.stringify(project, null, 2) : "Low water at 21:48, 1.1 m\nHigh water at 04:02, 3.9 m";
+          return later({ contents: [{ uri, mimeType: project ? "application/json" : "text/plain", text }] });
+        }}
+      />
+      <PromptCatalog
+        prompts={[{ name: "notice", title: "Write a notice", arguments: [{ name: "topic", description: "What people have to know.", required: true }] }]}
+        onGet={(_name, { topic }) =>
+          later({ messages: [{ role: "user", content: { type: "text", text: `Write a notice for the harbour about this, in two sentences: ${topic}` } }] })
+        }
+      />
+    </div>
   );
 }
 
@@ -302,7 +368,7 @@ function WizardDemo() {
   );
 }
 
-/** The preview on the page of each agent block, by slug. The blocks of an MCP client share one: the console, connected to the demo server. */
+/** The preview on the page of each agent block, by slug. Those that are about a connection share one: the console and the demo server. */
 export const blockDemos: Record<string, ComponentType> = {
   "action-button": ActionButtonDemo,
   "arguments-form": ArgumentsFormDemo,
@@ -311,11 +377,11 @@ export const blockDemos: Record<string, ComponentType> = {
   "connection-panel": DemoServer,
   "data-explorer": DataExplorerDemo,
   "date-range": DateRangeDemo,
-  "elicitation-dialog": DemoServer,
+  "elicitation-dialog": ElicitationDialogDemo,
   "execution-log": ExecutionLogDemo,
   "mcp-client": DemoServer,
   "mcp-dashboard": DemoServer,
-  "resource-explorer": DemoServer,
+  "resource-explorer": ResourceExplorerDemo,
   "result-view": ResultViewDemo,
   "support-badge": SupportBadgeDemo,
   "tool-catalog": ToolCatalogDemo,

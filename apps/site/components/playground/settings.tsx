@@ -91,12 +91,14 @@ export function SettingsDemo() {
               <Input ref={name} autoComplete="off" value={values.name} onChange={({ target }) => change("name", target.value)} />
             </Field>
             <Field label="Address" description="Try “port”, which somebody else has." error={errors.address} required>
-              <InputGroup>
+              <InputGroup className="font-mono">
                 <InputGroupAddon>
                   <InputGroupText>fabrials.app/</InputGroupText>
                 </InputGroupAddon>
                 <InputGroupInput
                   ref={address}
+                  // One address, in two inks.
+                  className="ps-1"
                   autoComplete="off"
                   spellCheck={false}
                   value={values.address}

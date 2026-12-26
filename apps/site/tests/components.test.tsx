@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ArgumentsForm } from "@/registry/components/arguments-form";
 import { Comparison } from "@/registry/components/comparison";
 import { ConfirmationDialog } from "@/registry/components/confirmation-dialog";
 import { DataTable } from "@/registry/components/data-explorer";
+import { DateRangePicker } from "@/registry/components/date-range";
 import { ExecutionLog } from "@/registry/components/execution-log";
 import { ResourceExplorer } from "@/registry/components/resource-explorer";
 import { ResultView } from "@/registry/components/result-view";
@@ -168,6 +169,20 @@ it("opens the newest call, and keeps the focus when the history goes", async () 
   await userEvent.click(screen.getByRole("button", { name: "Clear history" }));
   expect(screen.getByText("Nothing has run yet.")).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("region", { name: "Activity" }));
+});
+
+it("opens the calendar on the first day chosen, and drops an end that comes before a new start", async () => {
+  function Stay() {
+    const [stay, setStay] = useState({ from: "2027-02-10", to: "2027-02-14" });
+    return <DateRangePicker value={stay} onChange={setStay} min="2027-01-01" />;
+  }
+  render(<Stay />);
+  await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
+  await waitFor(() => expect(document.activeElement?.getAttribute("data-day")).toBe("2027-02-10"));
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open calendar" })));
+  fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2027-02-20" } });
+  expect(screen.getByLabelText("End date")).toHaveProperty("value", "");
 });
 
 it("moves the focus with the person who goes on, and not when a tool changes the step", async () => {

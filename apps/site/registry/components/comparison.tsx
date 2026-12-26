@@ -21,7 +21,7 @@ export interface ComparisonRow {
 }
 
 // The names of the rows stay in sight while a table wider than its place scrolls.
-const NAME = "sticky start-0 z-1 align-top text-muted-foreground";
+const NAME = "sticky start-0 z-1 align-top break-words text-muted-foreground";
 
 /** Options side by side. The host decides which one to recommend and which rows to point at. */
 export function Comparison({
@@ -37,15 +37,17 @@ export function Comparison({
   /** Why the table points where it does: over it, and said when it changes. */
   note?: ReactNode;
 }) {
+  // Each option has 7rem at least, and the names take what that leaves, between 8 and 10.
+  const options = `${columns.length * 7}rem`;
   return (
-    <div className="min-w-0">
+    <div className="@container w-full min-w-0">
       <div role="status" className={cn("text-sm", note ? "mb-3" : undefined)}>
         {note}
       </div>
-      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `${(columns.length + 1) * 7}rem` }}>
+      <Table aria-label={caption} className="table-fixed" style={{ minWidth: `calc(${options} + 8rem)` }}>
         <TableHeader>
           <TableRow>
-            <TableCell className={cn(NAME, "w-28 sm:w-40")} />
+            <TableCell className={NAME} style={{ width: `clamp(8rem, 100cqi - ${options}, 10rem)` }} />
             {columns.map((column) => (
               <TableHead
                 key={column.id}

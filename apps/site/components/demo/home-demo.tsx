@@ -163,23 +163,27 @@ function NarratedTour() {
           <IconButton label={muted ? "Turn the sound on" : "Turn the sound off"} onClick={() => setMuted(!muted)}>
             {muted ? <VolumeX /> : <Volume2 />}
           </IconButton>
-          <ol aria-label="Chapters" className="m-0 flex min-w-0 flex-1 basis-80 list-none gap-1 p-0">
+          <span className="ms-auto text-xs text-muted-foreground tabular-nums">
+            {Math.floor(time)} of {Math.ceil(tourDuration)} s
+          </span>
+          {/* A chapter is as tall as a finger needs, and its words end where the plate does. */}
+          <ol aria-label="Chapters" className="m-0 -mb-2 flex w-full list-none gap-1 p-0">
             {chapters.map(({ title, start, end }, place) => (
               <li key={title} className="min-w-0 basis-0" style={{ flexGrow: end - start }}>
                 <button
                   type="button"
                   aria-label={`Chapter ${place + 1}: ${title}`}
                   aria-current={place === index ? "step" : undefined}
-                  className="grid w-full gap-1.5 rounded-xs py-2 text-start text-xs text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
+                  className="grid min-h-11 w-full content-center gap-1.5 rounded-xs text-start text-xs text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
                   onClick={(event) => {
                     const { left, width } = event.currentTarget.getBoundingClientRect();
                     // A press goes to its place in the chapter, and a key to the start of it.
                     seek(start + (event.detail ? (event.clientX - left) / width : 0) * (end - start));
                   }}
                 >
-                  <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press">
+                  <span className="h-1.5 overflow-hidden rounded-xs bg-fill-press forced-colors:outline">
                     <span
-                      className="block h-full origin-left bg-brand-ink"
+                      className="block h-full origin-left bg-brand-ink forced-colors:bg-[Highlight]"
                       style={{ transform: `scaleX(${Math.min(1, Math.max(0, (time - start) / (end - start)))})` }}
                     />
                   </span>
@@ -188,9 +192,6 @@ function NarratedTour() {
               </li>
             ))}
           </ol>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {Math.floor(time)} of {Math.ceil(tourDuration)} s
-          </span>
         </div>
         {error && (
           <Alert tone="danger">

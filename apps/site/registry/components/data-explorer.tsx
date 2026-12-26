@@ -71,7 +71,10 @@ export function SearchFilter({
 const compare = (a: unknown, b: unknown) =>
   typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "en");
 
-/** Records with a name in the first column, which sort by any of them, turn pages and can be picked. */
+/**
+ * Records with a name in the first column, which sort by any of them, turn pages and can be picked. Each is one line, and the
+ * table scrolls where they do not fit.
+ */
 export function DataTable<T extends { id: string }>({
   rows,
   columns,
@@ -100,7 +103,7 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div className="grid gap-2">
-      <Table aria-label="Records">
+      <Table aria-label="Records" className="whitespace-nowrap">
         <TableHeader>
           <TableRow>
             {onSelectionChange && (
