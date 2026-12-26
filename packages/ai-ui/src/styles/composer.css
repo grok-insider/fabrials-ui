@@ -172,6 +172,10 @@
     .fui-composer-toolbar {
       padding-inline-start: 0.125rem;
     }
+    /* While an answer arrives, a key that has nothing to send would only push the others to a second row, and the field with them. */
+    .fui-composer-stop ~ .fui-composer-send:disabled {
+      display: none;
+    }
   }
   @media (forced-colors: active) {
     .fui-composer:has(> .fui-composer-input:focus-visible),
