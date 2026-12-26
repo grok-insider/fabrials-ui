@@ -23,7 +23,7 @@ export type UiPackage =
 /** The library an app installs beside the packages to use what is at that address: an optional peer of @fabrials/ui. */
 export const uiLibraries: Partial<Record<UiPackage, string>> = {
   "@fabrials/ui/carousel": "embla-carousel-react@^8.6.0",
-  "@fabrials/ui/resizable": "react-resizable-panels@^4.27.7",
+  "@fabrials/ui/resizable": "react-resizable-panels@^4.18.1",
 };
 
 export interface UiCatalogItem {

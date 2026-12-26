@@ -122,7 +122,7 @@ The app that uses one of these installs its library, which is an optional peer: 
 | Import from | Install with it |
 | --- | --- |
 | `@fabrials/ui/carousel` | `embla-carousel-react@^8.6.0` |
-| `@fabrials/ui/resizable` | `react-resizable-panels@^4.27.7` |
+| `@fabrials/ui/resizable` | `react-resizable-panels@^4.18.1` |
 
 The styles are in `@fabrials/ui/styles.css` as before. If you installed a shim of these, install it again, which brings the library too: `npx shadcn@latest add @fabrials/carousel @fabrials/resizable`. The index cannot keep the old names as aliases: a bundler looks for a library before it drops what nobody uses, so every app would need both.
 
