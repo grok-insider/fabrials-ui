@@ -126,6 +126,25 @@ The app that uses one of these installs its library, which is an optional peer: 
 
 The styles are in `@fabrials/ui/styles.css` as before. If you installed a shim of these, install it again, which brings the library too: `npx shadcn@latest add @fabrials/carousel @fabrials/resizable`. The index cannot keep the old names as aliases: a bundler looks for a library before it drops what nobody uses, so every app would need both.
 
+What a missing library looks like, seen with an app made from the two packed packages:
+
+- **Next.js 16.5** stops the build: `Module not found: Can't resolve 'embla-carousel-react'`, with the file that imports the carousel.
+- **Vite 8.4 and 6.4** say `Could not resolve "embla-carousel-react" imported by "@fabrials/ui". Is it installed?` in the browser while you develop. **The production build passes** without the library of the carousel, because Vite puts an empty module in place of an optional peer, and the page fails when it opens: with that sentence in Vite 8, with `… is not a function` in Vite 6. For the panes the build does fail, with `"Group" is not exported by "__vite-optional-peer-dep:react-resizable-panels:@fabrials/ui"`.
+- **TypeScript** says `Cannot find module 'embla-carousel-react'` only with `skipLibCheck: false`, which no product has.
+
+### Upgrading
+
+```sh
+bun add @fabrials/ui@0.14.0 @fabrials/ai-ui@0.14.0
+bun update @base-ui/react lucide-react
+```
+
+A product with a copy in `vendor/` takes it with `bun run vendor <folder of the product> --write` from this repository, points its `package.json` at the two new folders, installs, and runs the same second line.
+
+The second line leaves one copy of Base UI and one of the icons. 0.13 asked for exact versions of both, and 0.14 asks for a range that starts at what it is tested with, `^1.10.0` and `^1.95.0`. An app that has an older one in its lock keeps it, and gets the new one inside `@fabrials/ui`; the icons are 38 MB each on disk. npm moves both by itself.
+
+Neither can move an exact version. Palanaeum (`lucide-react` 1.73.0), Glyphward (1.69.0) and Spanreed (1.40.0) write `^1.95.0` first.
+
 ### What arrived
 
 | Export | What it is |
@@ -161,6 +180,49 @@ A prop or a piece that nobody passes went when its module got shorter or easier 
 | `navigationMenuTriggerStyle`, `badgeVariants`, `tabsListVariants`, `toggleVariants` | shadcn's shims need their names |
 | `clipFailureOfStatus`, `clipRetryable`, `clockOffset`, `avatarTint`, `countText`, `interpolate`, `isolate`, `resolveColor`, `CHART_TOKENS` | The piece they stand beside is used with them, and nothing else says it: which `ClipError` an answer of 404 is, how far the clock of a device is from the server's |
 
+### The products
+
+A copy of each of the eleven was type-checked with the two packed packages, against the version that it has. None of them asks for a name or a prop that this note takes out of the indexes. What stops each is below, and most of it left in 0.13: write the product's name alone, or pass a logo that it already has as `mark` (see [Product names](migration-0.13.md#product-names)).
+
+| Product | Has | What TypeScript says |
+| --- | --- | --- |
+| Admin, Subsidized | 0.8.2, 0.12 | Nothing |
+| Radiant | 0.12 | `duration` of `ShimmerText` goes: `generated-media.tsx:51`, `image-results.tsx:36` (*foundation*) |
+| X Tracker | 0.9 | `order` of `DitherCanvas` goes: `banner-art.tsx:18` and `:23` (*media*). `gem`: `(app)/layout.tsx:64`, `signin/page.tsx:30` |
+| Spanreed | 0.4 | `gem`: `desktop-shell.tsx:55` |
+| OnlyClerics | 0.12 | `DitherGem`: `day-dial.tsx:3` |
+| X Wrapped | 0.12 | `DitherGem`: `archive-drop-screen.tsx:14`, `story-deck.tsx:25`. `gem`: `wrapped-app.tsx:276` |
+| Palanaeum | 0.12 | `RadiantGlyph`: `assistant-panel.tsx`, `add-account-dialog.tsx`, `glance.tsx`, `welcome.tsx`, `senders.tsx`, `settings.tsx`, `shell.tsx`. `gem`: `shell.tsx:129` |
+| Glyphward | 0.12 | `RadiantGlyph`: `SummaryPanel.tsx`, and the `main.tsx` of the options and of the popup. `gem`: the `main.tsx` of the options |
+| AI Relay | 0.12 | `FabrialsGem`, `RadiantGlyph` and `gem`: `app-shell.tsx`, `auth-methods.tsx` and the pages `join`, `login` and `setup` |
+| Web | 0.12 | `DitherGem`, `FabrialsGem`, `RadiantGlyph`, `GemName`, `RadiantOrder` and `gem`: `header.tsx`, `footer.tsx`, `product-page.tsx`, `lib/nav.ts`, and the pages of the site, `syl`, `spanreed`, `account`, `login` and `reset-password` |
+
+`gem` is the prop of `ProductLockup`. In two branches there is more: Radiant's `feat/night-sky-login` takes the carousel from the index, and X Tracker's `spike/caps-captures-prototype` draws `Starfield`. What a style rule of a product reaches for is in the notes of each area.
+
+### What it costs
+
+What a page downloads for one import, in KB gzip without React, with the bundler of Bun:
+
+| Import | 0.13 | 0.14 |
+| --- | ---: | ---: |
+| `Button` | 4.0 | 3.7 |
+| `Input` | 2.0 | 2.4 |
+| `Select` | 48.9 | 49.4 |
+| `Dialog` | 26.5 | 26.3 |
+| `Toaster` | 12.7 | 17.8 |
+| `Command` | 44.1 | 27.7 |
+| `SeriesChart` | 136.4 | 7.9 |
+| `RecorderPanel` | 72.3 | 45.3 |
+| `Conversation`, `ChatMessage` and `ChatComposer` | 51.2 | 40.6 |
+| Everything in `@fabrials/ui` | 455.8 | 292.1 |
+| Everything in `@fabrials/ai-ui` | 160.8 | 155.6 |
+
+`Toaster` was Sonner and is ours, on the toast of Base UI (*overlays*). The rest of what grew is what the pieces learnt to do.
+
+An app with the two packages and React installs 15 packages in place of 82, and 62 MB in place of 91; its `bun.lock` has 46 lines in place of 182. What went is `recharts`, `sonner`, `cmdk`, `embla-carousel-react`, `react-resizable-panels` and all they brought. The library of the carousel is 0.6 MB, and that of the panes 3 MB.
+
+The index of `@fabrials/ui` has 800 names, values and types, and had 981. The one of `@fabrials/ai-ui` has 212, and had 277.
+
 ### Deprecated, and gone in 0.15
 
 | Deprecated | Write |
@@ -192,7 +254,7 @@ Done in the tree. No route is new and none disappears.
 
 - Each entry names what is still exported, and a test holds it to that. The snippets of `carousel`, `resizable`, `export` and `markdown-helpers` import from the address of each, and the page of the first two says which library to install.
 - The rows of what left are gone: the parts of `BulkActions`, `ticks`, `absoluteFormat`, `plain`, the nine props of `NumberTicker`, `canRecord` and the rest of the helpers.
-- The installation guide lists the addresses, and says what the index holds and what `internal` is.
+- The installation guide has a table of the addresses, with the library that two of them need, and a test holds it to `exports`. It says how to give the page the type and the colours of the theme too: an app without Tailwind that followed the guide had its controls in Times.
 
 ## Skill
 
@@ -277,3 +339,24 @@ The rows of the pieces, what goes and what comes in its place:
 ## Tokens
 
 None needed. `--fui-ticker-duration` and `--fui-ticker-delay`, which `NumberTicker` set on itself, are gone with the props that wrote them.
+
+## After the merge
+
+- **The two lists keep the beginning of their headings.** `docs-coverage.test.ts` reads the tables under `### What left …` and `### What arrived …`, here or, when this folder is gone, in `docs/migration-0.14.md`. Names are read from the first cells.
+- **Six pictures have no test**: `tests/visual/foundation.spec.ts-snapshots/commands-bulk-parts-*.png`.
+- **What the other notes say that is no longer so**, for whoever folds them:
+
+| Note | Says | Now |
+| --- | --- | --- |
+| *foundation* | `formatClock(seconds)` goes in 0.15 | It is gone |
+| *foundation* | `numberFormat`, `dateFormat`, `relativeFormat` and `pluralRules` are for components of your own, in *Migration* and in the row for the skill | Private. `formatCount`, `formatDate`, `formatRelativeTime` and `plural` keep their `Intl` objects; for another format, `Intl` itself |
+| *data* | `suffix` and `rollIn` of `NumberTicker`, in *Migration* and in the row for the skill | Gone. The row is under *Skill* here |
+| *data* | "Forty ticks, or as many as `ticks` says" | Forty |
+| *data* | The idea of the ticker is Spectrum UI's, and its row in `THIRD_PARTY.md` stays | It is beUI's, and so says the row |
+| *code* | `backspaceAtCaret` does what `backspaceAtCaretWithoutSegmenter` did | Private |
+| *work* | `searchLabel`, `searchDoneLabel` and `reasoningLabel` among what changed, `useWorkTime` once a second, and `toolCallLabel`, `toolPayload` and `ActivityIcon` in two rows for the skill | Private |
+| *chat* | `attachmentDetail` has a space where it had a dot | Private: the words are those of `Attachments` |
+| *controls* | `FieldCount` in the row of Field | Gone |
+| *live* | `useSlow` keeps its row until it leaves | It left |
+| *shell* | To decide: `BulkActions`, one piece or three parts | One piece |
+| *charts*, *media*, *overlays*, *work* | Rows for `docs/provenance.md` | The document is gone |
