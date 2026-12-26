@@ -61,18 +61,27 @@ it("every example belongs to a catalogue page and says what it shows", () => {
   }
 });
 
+const said = new Map<string, string[]>();
+
 // A test for each page, so a failure names it and a busy machine has the time of one page to give, not of all.
 it.each(Object.entries(sets))("%s: every example renders", (slug, { examples }) => {
-  for (const example of examples) {
+  const words = examples.map((example) => {
     const { container, unmount } = render(<>{example.render()}</>);
     expect(container.innerHTML.length, `${slug}/${example.id}`).toBeGreaterThan(0);
+    const { textContent } = container;
     unmount();
-  }
+    return textContent!;
+  });
+  said.set(slug, words);
 });
 
 describe("the preview of a page", () => {
-  it.each(uiGroups.map(({ name }) => name))("%s: every component has one", async (group) => {
-    for (const { slug } of uiCatalog.filter((item) => item.group === group)) await showPreview(slug, group);
+  it.each(uiGroups.map(({ name }) => name))("%s: every component has one, and no example shows it again", async (group) => {
+    for (const { slug } of uiCatalog.filter((item) => item.group === group)) {
+      const { container, unmount } = await showPreview(slug, group);
+      if (container.textContent) expect(said.get(slug) ?? [], slug).not.toContain(container.textContent);
+      unmount();
+    }
   });
 
   it("every agent block has one", async () => {

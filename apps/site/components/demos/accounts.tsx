@@ -206,48 +206,33 @@ function SynchronizedAccountsDemo() {
   );
 }
 
+const used = (key: string, records: number, tokens: number, known_usd: number) => ({
+  key,
+  records,
+  tokens,
+  known_usd,
+  unknown_token_records: 0,
+  partial: false,
+});
+
 const REPORT: ConsumptionReport = {
   revision: 12,
   sources: [
-    { source: "grok-cli", client: "Grok CLI", state: "ready", last_success_ms: NOW, revision: 12, records: 47, detail: null },
-    {
-      source: "codex-cli",
-      client: "Codex CLI",
-      state: "partial",
-      last_success_ms: NOW,
-      revision: 4,
-      records: 12,
-      detail: "One day could not be read.",
-    },
-    {
-      source: "copilot-cli",
-      client: "Copilot CLI",
-      state: "needs_connection",
-      last_success_ms: null,
-      revision: 0,
-      records: 0,
-      detail: null,
-    },
+    { source: "grok-cli", client: "Grok CLI", state: "ready", last_success_ms: NOW, revision: 12, records: 131, detail: null },
+    { source: "codex-cli", client: "Codex CLI", state: "ready", last_success_ms: NOW, revision: 4, records: 44, detail: null },
   ],
-  total: { key: "total", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 },
+  total: used("total", 175, 912_400, 7.31),
   daily: [
-    { key: "2026-03-10", tokens: 184_320, unknown_token_records: 0, known_usd: 1.42, partial: false, records: 41 },
-    { key: "2026-03-11", tokens: 138_240, unknown_token_records: 1, known_usd: 1.14, partial: true, records: 18 },
+    used("2026-03-08", 22, 118_200, 0.94),
+    used("2026-03-09", 38, 204_900, 1.63),
+    used("2026-03-10", 71, 366_100, 2.95),
+    used("2026-03-11", 44, 223_200, 1.79),
   ],
   period_totals: [],
-  clients: [
-    { key: "Grok CLI", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-    { key: "Codex CLI", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-  ],
-  models: [
-    { key: "grok-4.7-fast", tokens: 280_460, unknown_token_records: 0, known_usd: 2.2, partial: false, records: 47 },
-    { key: "gpt-6-sol", tokens: 42_100, unknown_token_records: 1, known_usd: 0.36, partial: true, records: 12 },
-  ],
-  sessions: [
-    { key: "Rate limits", tokens: 226_420, unknown_token_records: 0, known_usd: 1.78, partial: false, records: 38 },
-    { key: "Invoice export", tokens: 96_140, unknown_token_records: 1, known_usd: 0.78, partial: true, records: 21 },
-  ],
-  projects: [{ key: "ledger", tokens: 322_560, unknown_token_records: 1, known_usd: 2.56, partial: true, records: 59 }],
+  clients: [used("Grok CLI", 131, 688_700, 5.4), used("Codex CLI", 44, 223_700, 1.91)],
+  models: [used("grok-4.7-fast", 131, 688_700, 5.4), used("gpt-6-sol", 44, 223_700, 1.91)],
+  sessions: [used("Tide tables", 119, 640_300, 5.02), used("Crew rota", 56, 272_100, 2.29)],
+  projects: [used("harbour", 175, 912_400, 7.31)],
 };
 
 function ConsumptionViewDemo() {

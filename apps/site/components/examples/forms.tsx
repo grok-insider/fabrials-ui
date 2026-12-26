@@ -321,15 +321,15 @@ export const sliderExamples: ExampleSet = {
       code: `<Slider label="Rows per page" defaultValue={40} max={200} step={10} unit="rows" showValue />
 
 <SliderGroup>
-  <Slider label="Warning at" defaultValue={80} unit="%" showValue />
-  <Slider label="Danger at" defaultValue={95} unit="%" showValue />
+  <Slider label="Try again after" defaultValue={5} max={60} unit="min" showValue />
+  <Slider label="Give up after" defaultValue={45} max={60} unit="min" showValue />
 </SliderGroup>`,
       render: () => (
         <div style={{ ...form, width: "min(100%, 32rem)" }}>
           <Slider defaultValue={40} label="Rows per page" max={200} showValue step={10} unit="rows" />
           <SliderGroup>
-            <Slider defaultValue={80} label="Warning at" showValue unit="%" />
-            <Slider defaultValue={95} label="Danger at" showValue unit="%" />
+            <Slider defaultValue={5} label="Try again after" max={60} showValue unit="min" />
+            <Slider defaultValue={45} label="Give up after" max={60} showValue unit="min" />
           </SliderGroup>
         </div>
       ),

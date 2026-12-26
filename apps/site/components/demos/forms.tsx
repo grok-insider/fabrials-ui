@@ -375,17 +375,21 @@ export const demos: Record<string, () => ReactNode> = {
   calendar: () => <CalendarDemo />,
   checkbox: () => (
     <Frame width="fit">
-      <Checkbox defaultChecked label="Include archived records" />
-      <Checkbox label="Notify the owner" description="One message when the export is ready." />
+      <FieldSet>
+        <FieldLegend variant="label">Include in the export</FieldLegend>
+        <Checkbox defaultChecked label="Messages" />
+        <Checkbox defaultChecked label="Attachments" />
+        <Checkbox label="Deleted messages" description="Those of the last 30 days." />
+      </FieldSet>
     </Frame>
   ),
   combobox: () => (
     <Frame width="field">
-      <Field label="Workspace">
-        <Combobox items={["North", "South", "East"]}>
-          <ComboboxInput placeholder="Choose a workspace" showClear />
+      <Field label="Time zone">
+        <Combobox items={["America/Lima", "Asia/Tokyo", "Europe/Madrid"]}>
+          <ComboboxInput placeholder="Search a city" showClear />
           <ComboboxContent>
-            <ComboboxEmpty>No matching workspace.</ComboboxEmpty>
+            <ComboboxEmpty>No city with that name.</ComboboxEmpty>
             <ComboboxList>
               {(item: string) => (
                 <ComboboxItem key={item} value={item}>
@@ -519,24 +523,27 @@ export const demos: Record<string, () => ReactNode> = {
   ),
   "radio-group": () => (
     <Frame width="fit">
-      <RadioGroup defaultValue="balanced" aria-label="Routing mode">
-        <RadioGroupItem value="balanced" label="Balanced across accounts" />
-        <RadioGroupItem value="drain" label="Drain one account at a time" />
-        <RadioGroupItem value="manual" label="Manual only" description="Nothing moves until you say so." />
-      </RadioGroup>
+      <Field label="When the quota runs out">
+        <RadioGroup defaultValue="wait">
+          <RadioGroupItem value="wait" label="Wait for the reset" />
+          <RadioGroupItem value="next" label="Use the next account" />
+          <RadioGroupItem value="ask" label="Ask me" description="The request waits for the answer." />
+        </RadioGroup>
+      </Field>
     </Frame>
   ),
   "search-input": () => <SearchDemo />,
   select: () => (
     <Frame width="field">
-      <Field label="Density">
-        <Select defaultValue="standard" items={{ standard: "Standard", compact: "Compact" }}>
+      <Field label="Keep deleted messages">
+        <Select defaultValue="month" items={{ week: "7 days", month: "30 days", quarter: "90 days" }}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="standard">Standard</SelectItem>
-            <SelectItem value="compact">Compact</SelectItem>
+            <SelectItem value="week">7 days</SelectItem>
+            <SelectItem value="month">30 days</SelectItem>
+            <SelectItem value="quarter">90 days</SelectItem>
           </SelectContent>
         </Select>
       </Field>

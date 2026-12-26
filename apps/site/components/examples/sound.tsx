@@ -120,11 +120,21 @@ export function Words({
   const player = useClipPlayer({ load: loadClip });
   return (
     <>
-      <ClipButton
-        clip={words[0]}
-        label={\`Listen to \${words[0]}\`}
-        player={player}
-      />
+      <ul>
+        {words.map((word) => (
+          <li key={word}>
+            {word}
+            <ClipButton
+              clip={word}
+              iconOnly
+              label={\`Listen to \${word}\`}
+              player={player}
+              size="sm"
+            />
+          </li>
+        ))}
+      </ul>
+      <ClipButton clip={words[0]} label="Hear the first word" player={player} />
       <SpeedToggle player={player} />
       <ClipNote player={player} />
     </>

@@ -326,7 +326,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["aria-label", "string", "The name when none is visible. Inside a Field the slider takes the field's."],
       ["thumbLabels", "string[]", "A name for each thumb of a range (\"Minimum price\", \"Maximum price\")."],
       ["showValue", "boolean", "The value at the end of the track; a range reads 20 – 80."],
-      ["unit", "string", "Written and said after the value: \"%\", \"ms\", \"GB\"."],
+      ["unit", "string", "Written and said after the value, such as ms, GB or rows. A percentage is a `format`, because each language writes it its own way."],
       ["format", "SliderFormat", "How a value is written: a function, or `Intl.NumberFormat` options. By default it has as many decimals as `step`."],
       ["locale", "Intl.LocalesArgument", "The locale the value is written in. Default: a `LabelsProvider`'s, else \"en\"."],
       ["getAriaValueText", "(formatted, value, index) => string", "What a screen reader says for a value (\"3 of 5 stars\"), when the written one is not enough."],
@@ -2260,7 +2260,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["locale", "Intl.LocalesArgument", "On all five, the language of the numbers and dates: this prop, else a `LabelsProvider`'s, else English."],
       ["timeZone", "string", "On all five, the zone the moments are written in. Without it a server leaves room for them, and the browser writes them in the reader's zone."],
     ],
-    "The bar warns at 75 % and is in danger at 90 %, and an amount whose limit is not reported has no bar. Words are given in part: what you leave out stays in English. A LabelsProvider sets them once for a whole product, in the scope accounts, which has a key for each piece: providerCard, resetInventory, balanceCard and observationStatus.",
+    "The bar warns at 75% and is in danger at 90%, and an amount whose limit is not reported has no bar. Words are given in part: what you leave out stays in English. A LabelsProvider sets them once for a whole product, in the scope accounts, which has a key for each piece: providerCard, resetInventory, balanceCard and observationStatus.",
   ),
   aiUi(
     "routing-policy",

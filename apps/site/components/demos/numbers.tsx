@@ -122,8 +122,8 @@ export const demos: Record<string, () => ReactNode> = {
   ),
   meter: () => (
     <Frame width="form">
-      <Meter label="Weekly quota" value={42} hint="Resets Friday at 09:00" />
-      <Meter label="Session" value={81} hint="Resets in 2 h 10 min" />
+      <Meter label="Storage" value={62} hint="9.3 of 15 GB" />
+      <Meter label="Seats" value={83} hint="10 of 12 taken" />
       <Meter label="Monthly credits" value={96} hint="Top up or wait for the reset" />
     </Frame>
   ),
@@ -164,23 +164,24 @@ export const demos: Record<string, () => ReactNode> = {
     <Frame>
       <StatGroup>
         <Stat
-          label="List price"
-          value="$1,284.40"
-          delta="+12.4%"
+          label="Messages"
+          value="12,408"
+          delta="+6.2%"
           trend="up"
-          deltaTone="negative"
-          hint="vs last 7 days"
-          sparkline={[12, 18, 14, 22, 19, 27, 31]}
-        />
-        <Stat
-          label="Requests"
-          value="48,210"
-          delta="+3.1%"
-          trend="up"
-          hint="vs last 7 days"
+          hint="vs last week"
           sparkline={[30, 32, 29, 35, 34, 38, 40]}
         />
-        <Stat label="Cache hit rate" value="61.2%" delta="No change" trend="flat" hint="vs last 7 days" />
+        <Stat
+          label="Time to answer"
+          value="38"
+          unit="min"
+          delta="−12%"
+          trend="down"
+          deltaTone="positive"
+          hint="vs last week"
+          sparkline={[31, 27, 29, 22, 24, 18, 16]}
+        />
+        <Stat label="Open threads" value="14" delta="No change" trend="flat" hint="vs last week" />
       </StatGroup>
     </Frame>
   ),
