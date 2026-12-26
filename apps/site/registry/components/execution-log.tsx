@@ -74,7 +74,7 @@ export function ExecutionLog({
             <code className="font-mono text-[13px]">{execution.name}</code>
             <span className="block text-xs font-normal text-muted-foreground">{sourceLabels?.[execution.source] ?? SOURCES[execution.source]}</span>
           </DisclosureSummary>
-          <DisclosurePanel className="grid gap-4">
+          <DisclosurePanel className="grid grid-cols-1 gap-4">
             {execution.status === "running" && (
               <div className="flex items-end justify-between gap-4">
                 {execution.progress?.total ? (
