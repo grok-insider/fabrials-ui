@@ -149,6 +149,7 @@ export function CodeBlock({
                 aria-label={ownCopyLabel ?? labels.copy}
                 className="fui-copy-button"
                 data-copied={status === "copied" || undefined}
+                data-failed={status === "failed" || undefined}
                 size="icon-sm"
                 variant="ghost"
                 onClick={() => void copy(copyValue ?? kept, onCopy)}

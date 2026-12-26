@@ -63,7 +63,7 @@ test("a copy that the clipboard refuses is said beside the key, which keeps its 
     await expect(piece.getByRole("status")).toHaveText(words);
     // To be read, and not only heard.
     await expect(piece.getByRole("status")).not.toHaveClass(/fui-sr-only/);
-    return key.locator("path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
+    return key.evaluate((node) => [getComputedStyle(node).color, ...[...node.querySelectorAll("path")].map((path) => path.getAttribute("d"))]);
   };
   const words = "Couldn't copy. Select the code and copy it.";
   await open(page);
