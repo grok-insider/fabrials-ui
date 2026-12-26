@@ -69,6 +69,13 @@ test("titles start on one line whether read or not, the box stands beside the ti
     return { start: dot!.left - row.getBoundingClientRect().left, off: dot!.top + dot!.height / 2 - (title!.top + title!.height / 2) };
   });
   expect(mark).toEqual({ start: 7, off: 0 });
+  // A tag after the words of a title does not touch them.
+  const gap = await page.locator(".fui-item-title:has(> .fui-badge)").evaluate((title) => {
+    const words = document.createRange();
+    words.selectNodeContents(title.firstChild!);
+    return title.querySelector(".fui-badge")!.getBoundingClientRect().left - words.getBoundingClientRect().right;
+  });
+  expect(gap).toBe(8);
 });
 
 test("in a narrow list several actions go under the text, on its line, and a lone switch keeps the end of its row", async ({ page }) => {
