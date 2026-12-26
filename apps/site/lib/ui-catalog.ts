@@ -283,7 +283,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["autoResize", "boolean", "Grow with the text between minRows and maxRows, then scroll. CSS field-sizing where the browser has it, a measured height elsewhere."],
       ["minRows", "number", "The rows an empty field shows with autoResize. Default 2."],
       ["maxRows", "number", "The rows after which autoResize scrolls. Default 12."],
-      ["count", "true | { max?, unit?, soft? }", "The same counter as Input's: a soft limit that says how far past it the text is, a hard one only for characters, and words or graphemes counted with Intl.Segmenter. countText, countLevel and countLimit are exported for a host that counts the same way before sending."],
+      ["count", "true | { max?, unit?, soft? }", "The same counter as Input's: a soft limit that says how far past it the text is, a hard one only for characters, and words or graphemes counted with Intl.Segmenter. countText(value, unit, locale) counts the same way, for a host that checks before it sends."],
     ],
     "Use it for text the person writes. Do not put formatted HTML in the value. Inside a Field it takes its id, description, error, required and disabled from the field.",
   ),
