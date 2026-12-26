@@ -218,7 +218,6 @@ export function Thread({ messages, onSend }: { messages: Message[]; onSend: (tex
   );
 }`,
       render: () => <MeasureExample />,
-      align: "start",
     },
     {
       id: "turn",
@@ -233,7 +232,6 @@ export function Thread({ messages, onSend }: { messages: Message[]; onSend: (tex
   </ConversationFooter>
 </Conversation>`,
       render: () => <TurnExample />,
-      align: "start",
     },
     {
       id: "empty",
@@ -276,7 +274,6 @@ export function Chat({ turns, questions, onSend }: { turns: Turn[]; questions: S
   );
 }`,
       render: () => <EmptyExample />,
-      align: "start",
     },
     {
       id: "from-the-start",
@@ -300,7 +297,6 @@ export function Transcript({ turns }: { turns: Turn[] }) {
   );
 }`,
       render: () => <StartExample />,
-      align: "start",
     },
     {
       id: "rail",
@@ -324,7 +320,6 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
   );
 }`,
       render: () => <RailExample />,
-      align: "start",
     },
   ],
 };

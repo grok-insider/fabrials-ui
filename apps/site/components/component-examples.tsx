@@ -20,7 +20,7 @@ export function ComponentExamples({ slug }: { slug: string }) {
               <p>
                 <Prose text={example.description} />
               </p>
-              <div className="docs-stage" data-align={example.align}>
+              <div className="docs-stage">
                 <ErrorBoundary>{example.render()}</ErrorBoundary>
               </div>
               <CodeBlock code={example.code} />

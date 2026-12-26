@@ -62,7 +62,6 @@ export const fieldPartsExamples: ExampleSet = {
           </Field>
         </div>
       ),
-      align: "start",
     },
     {
       id: "titles",
@@ -85,7 +84,6 @@ export const fieldPartsExamples: ExampleSet = {
           </Field>
         </div>
       ),
-      align: "start",
     },
     {
       id: "error",
@@ -106,7 +104,6 @@ export const fieldPartsExamples: ExampleSet = {
           </Field>
         </div>
       ),
-      align: "start",
     },
     {
       id: "own",
@@ -124,7 +121,6 @@ export const fieldPartsExamples: ExampleSet = {
           </Field>
         </div>
       ),
-      align: "start",
     },
   ],
 };

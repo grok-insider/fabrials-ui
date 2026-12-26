@@ -150,7 +150,6 @@ export function Evening() {
   <ChoiceOption value="21" ruledOut>21</ChoiceOption>
 </ChoiceGroup>`,
       render: () => <SeveralAnswers />,
-      align: "start",
     },
     {
       id: "answered",
@@ -164,7 +163,6 @@ export function Evening() {
 </ChoiceGroup>
 <ChoiceFeedback tone="incorrect">Bonsoir is the evening one.</ChoiceFeedback>`,
       render: () => <Answered />,
-      align: "start",
     },
   ],
 };
@@ -276,7 +274,6 @@ export function ReviewSession({
           </RevealCard>
         </div>
       ),
-      align: "start",
     },
   ],
 };
@@ -322,7 +319,7 @@ function ArabicFrames() {
 function Pager() {
   const [index, setIndex] = useState(0);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", justifyItems: "start", inlineSize: "min(100%, 18rem)" }}>
       <p style={{ margin: 0 }}>{FRAMES[index]}</p>
       <StepControls count={FRAMES.length} index={index} locale="en" next={() => setIndex(Math.min(FRAMES.length - 1, index + 1))} previous={() => setIndex(Math.max(0, index - 1))} />
     </div>
@@ -368,7 +365,6 @@ export function SortFrames() {
   previous={() => setIndex(Math.max(0, index - 1))}
 />`,
       render: () => <Pager />,
-      align: "start",
     },
     {
       id: "direction",
@@ -390,7 +386,6 @@ export function SortFrames() {
   />
 </div>`,
       render: () => <ArabicFrames />,
-      align: "start",
     },
   ],
 };

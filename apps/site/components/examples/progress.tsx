@@ -249,7 +249,6 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
       code: `<SearchInput aria-label="Search the docs" value={query} onValueChange={setQuery} />
 {searching ? <Progress aria-label="Searching the docs" size="sm" /> : null}`,
       render: () => <SearchDemo />,
-      align: "start",
     },
     {
       id: "steps",
@@ -284,7 +283,6 @@ export function Imports({ mailboxes }: { mailboxes: Mailbox[] }) {
           <Progress hint="Checking the files" label="Preparing" variant="ring" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "parts",

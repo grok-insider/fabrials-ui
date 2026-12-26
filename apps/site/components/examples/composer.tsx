@@ -163,7 +163,6 @@ export function AskAboutInvoices({
           <ChatComposer label="Answering" onStop={() => {}} onSubmit={() => {}} placeholder="Ask a follow-up" queueWhileBusy status="streaming" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "uploads",
@@ -190,7 +189,6 @@ export function AskAboutInvoices({
           />
         </div>
       ),
-      align: "start",
     },
     {
       id: "tools",
@@ -214,7 +212,6 @@ export function AskAboutInvoices({
           <ToolsComposer />
         </div>
       ),
-      align: "start",
     },
   ],
 };

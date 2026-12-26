@@ -45,7 +45,7 @@ function Settling() {
     return () => window.clearTimeout(timer);
   }, [run]);
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "start" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "start", inlineSize: "min(100%, 13rem)" }}>
       <AgentThinking
         activity="searching"
         label={done ? "Searched 12 sources" : "Searching the docs"}
@@ -117,7 +117,6 @@ export function Thread({
 />
 <AgentThinking activity="running" status="failed" label="The tests failed" startedAt={run.startedAt} endedAt={run.endedAt} />`,
       render: () => <Settling />,
-      align: "start",
     },
     {
       id: "label",

@@ -95,7 +95,6 @@ export const consumptionViewExamples: ExampleSet = {
           <ConsumptionView report={REPORT} />
         </div>
       ),
-      align: "start",
     },
     {
       id: "installations",
@@ -109,7 +108,6 @@ const load = () => fetch("/api/consumption").then((answer) => answer.json());
 
 <SynchronizedConsumption headingLevel={2} load={load} />;`,
       render: () => <SynchronizedConsumption headingLevel={3} load={loadSnapshots} style={{ inlineSize: "100%" }} />,
-      align: "start",
     },
     {
       id: "empty",
@@ -124,7 +122,6 @@ const load = () => fetch("/api/consumption").then((answer) => answer.json());
           <ConsumptionView report={NOTHING} />
         </div>
       ),
-      align: "start",
     },
   ],
 };

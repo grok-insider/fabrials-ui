@@ -32,7 +32,6 @@ export const textareaExamples: ExampleSet = {
           />
         </div>
       ),
-      align: "start",
     },
   ],
 };

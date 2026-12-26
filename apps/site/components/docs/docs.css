@@ -222,9 +222,6 @@ h3.docs-heading {
   border-block: 1px solid var(--fui-separator);
   scrollbar-width: thin;
 }
-.docs-stage[data-align="start"] {
-  justify-content: flex-start;
-}
 .docs-preview-stage {
   min-block-size: 16rem;
 }

@@ -87,7 +87,6 @@ export const onScreenKeyboardExamples: ExampleSet = {
 <Input ref={field} dir="rtl" lang="ar" value={word} onChange={update} />
 <OnScreenKeyboard rows={LETTERS} target={field} dir="rtl" label="Arabic keyboard" />`,
       render: () => <ArabicField />,
-      align: "start",
     },
     {
       id: "on-demand",
@@ -100,7 +99,6 @@ export const onScreenKeyboardExamples: ExampleSet = {
 {keyboard.open && <OnScreenKeyboard rows={LETTERS} target={field} dir="rtl" label="Arabic keyboard" />}
 <Button onClick={keyboard.toggle}>{keyboard.open ? "Hide" : "Show"} the keyboard</Button>`,
       render: () => <KeyboardOnDemand />,
-      align: "start",
     },
   ],
 };

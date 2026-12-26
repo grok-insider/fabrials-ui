@@ -33,7 +33,6 @@ export const zoomPanExamples: ExampleSet = {
           <Plan />
         </ZoomPan>
       ),
-      align: "start",
     },
     {
       id: "still",
@@ -48,7 +47,6 @@ export const zoomPanExamples: ExampleSet = {
           <Plan />
         </ZoomPan>
       ),
-      align: "start",
     },
   ],
 };

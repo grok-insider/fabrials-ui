@@ -42,7 +42,7 @@ function Uploads({ mode }: { mode: "add" | "send" | "fail" }) {
     for (const id of ids) files.remove(id);
   };
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "100%" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-3)", inlineSize: "min(100%, 34rem)" }}>
       <ChatComposer
         allowEmptySubmit={files.items.length > 0}
         attachments={
@@ -113,7 +113,6 @@ export const useAttachmentsExamples: ExampleSet = {
   tools={<ComposerButton icon={<Paperclip />} label="Attach a file" onClick={files.openPicker} />}
 />`,
       render: () => <Uploads mode="add" />,
-      align: "start",
     },
     {
       id: "send",
@@ -126,7 +125,6 @@ export const useAttachmentsExamples: ExampleSet = {
   for (const id of ids) files.remove(id);
 };`,
       render: () => <Uploads mode="send" />,
-      align: "start",
     },
     {
       id: "refused-failed",
@@ -142,7 +140,6 @@ const failed = files.items.filter((item) => item.status === "error");
 
 <Button onClick={() => failed.forEach((item) => files.retry(item.id))}>Try again</Button>`,
       render: () => <Uploads mode="fail" />,
-      align: "start",
     },
   ],
 };

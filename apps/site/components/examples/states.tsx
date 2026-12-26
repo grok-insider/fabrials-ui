@@ -143,7 +143,6 @@ export function EndSession({ onEnd }: { onEnd: () => void }) {
   onConfirm={() => abandonExam()}
 />`,
       render: () => <Abandon />,
-      align: "start",
     },
     {
       id: "acknowledgement",
@@ -164,7 +163,6 @@ export function EndSession({ onEnd }: { onEnd: () => void }) {
   onConfirm={keepRecording}
 />`,
       render: () => <KeepRecording />,
-      align: "start",
     },
   ],
 };
@@ -261,7 +259,6 @@ export function Sections({ closes }: { closes: number[] }) {
   0:06 left
 </Button>`,
       render: () => <Section />,
-      align: "start",
     },
     {
       id: "tones",

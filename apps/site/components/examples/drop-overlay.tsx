@@ -60,7 +60,6 @@ export const dropOverlayExamples: ExampleSet = {
   <ul>{files.map((file) => <li key={file.name}>{file.name}</li>)}</ul>
 </DropOverlay>`,
       render: () => <AttachmentArea />,
-      align: "start",
     },
     {
       id: "host",
@@ -71,7 +70,6 @@ export const dropOverlayExamples: ExampleSet = {
   …
 </DropOverlay>`,
       render: () => <HostPanel />,
-      align: "start",
     },
   ],
 };

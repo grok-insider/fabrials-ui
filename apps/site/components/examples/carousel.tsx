@@ -45,7 +45,6 @@ export const carouselExamples: ExampleSet = {
           </Carousel>
         </div>
       ),
-      align: "start",
     },
     {
       id: "vertical",
@@ -72,7 +71,6 @@ export const carouselExamples: ExampleSet = {
           </Carousel>
         </div>
       ),
-      align: "start",
     },
   ],
 };

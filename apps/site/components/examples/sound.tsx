@@ -89,7 +89,7 @@ function WordList() {
 function Failures() {
   const player = useClipPlayer({ load: tones });
   return (
-    <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "start" }}>
+    <div style={{ display: "grid", gap: "var(--fui-space-2)", justifyItems: "start", inlineSize: "min(100%, 24rem)" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fui-space-2)" }}>
         <ClipButton clip="busy" label="A clip to ask for again" player={player} />
         <ClipButton clip="missing" label="A clip with no voice" player={player} />
@@ -154,7 +154,6 @@ export function Words({
 <ClipButton clip="missing" label="A clip with no voice" player={player} />
 <ClipNote player={player} />`,
       render: () => <Failures />,
-      align: "start",
     },
     {
       id: "foreign",
@@ -307,7 +306,6 @@ export function SpokenAnswer({
   fallback={<Button variant="link">Type instead</Button>}
 />`,
       render: () => <StillPanels statuses={["denied", "no-microphone", "unsupported"]} />,
-      align: "start",
     },
     {
       id: "slow",
@@ -323,7 +321,6 @@ export function SpokenAnswer({
   fallback={<Button variant="link">Type instead</Button>}
 />`,
       render: () => <SlowTake />,
-      align: "start",
     },
   ],
 };

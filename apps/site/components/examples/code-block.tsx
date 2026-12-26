@@ -244,7 +244,6 @@ export function Answer() {
           <CodeBlock code={SQL} language="sql" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "marks",
@@ -256,7 +255,6 @@ export function Answer() {
   Python
 </span>`,
       render: () => <Marks />,
-      align: "start",
     },
     {
       id: "lines",
@@ -275,7 +273,6 @@ export function Answer() {
           <CodeBlock code={CONFIG} highlightLines={[4]} highlightWords={["retry"]} language="yaml" lineNumbers />
         </div>
       ),
-      align: "start",
     },
     {
       id: "change",
@@ -290,7 +287,6 @@ export function Answer() {
           <CodeBlock code={PATCH} language="diff" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "file",
@@ -303,7 +299,6 @@ export function Answer() {
           <CodeBlock code={CARGO} download filename="Cargo.toml" language="toml" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "wrap",
@@ -318,7 +313,6 @@ export function Answer() {
           <CodeBlock code={CURL} language="bash" lineNumbers wrap />
         </div>
       ),
-      align: "start",
     },
     {
       id: "highlighter",
@@ -345,7 +339,6 @@ export function Answer() {
           </CodeBlock>
         </div>
       ),
-      align: "start",
     },
     {
       id: "markdown",
@@ -364,7 +357,6 @@ function CodeFromMarkdown({ children }: { children?: ReactNode }) {
   return <CodeBlock code={String(code.props.children)} language={language} />;
 }`,
       render: () => <Notes />,
-      align: "start",
     },
   ],
 };

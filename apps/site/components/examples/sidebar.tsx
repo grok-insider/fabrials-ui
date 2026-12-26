@@ -85,7 +85,6 @@ export const sidebarExamples: ExampleSet = {
   </Sidebar>
 </SidebarProvider>`,
       render: () => <NavigationSidebar />,
-      align: "start",
     },
     {
       id: "tokens",
@@ -111,7 +110,6 @@ export const sidebarExamples: ExampleSet = {
           </Sidebar>
         </SidebarProvider>
       ),
-      align: "start",
     },
   ],
 };

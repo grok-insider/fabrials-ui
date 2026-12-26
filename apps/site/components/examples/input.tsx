@@ -35,7 +35,6 @@ export const inputExamples: ExampleSet = {
           ))}
         </div>
       ),
-      align: "start",
     },
     {
       id: "count",
@@ -50,7 +49,6 @@ export const inputExamples: ExampleSet = {
           <Input aria-label="Room code" count={{ max: 6, soft: false }} placeholder="ABC123" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "bare",
@@ -65,7 +63,6 @@ export const inputExamples: ExampleSet = {
           <Input aria-label="Label" count={{ max: 40, unit: "graphemes" }} defaultValue="Harbour 港" />
         </div>
       ),
-      align: "start",
     },
   ],
 };

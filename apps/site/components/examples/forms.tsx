@@ -227,7 +227,6 @@ export const checkboxExamples: ExampleSet = {
           <Checkbox description="One message when the export is ready." label="Notify the owner" />
         </div>
       ),
-      align: "start",
     },
     {
       id: "indeterminate",
@@ -286,7 +285,6 @@ export const radioGroupExamples: ExampleSet = {
           </RadioGroup>
         </Field>
       ),
-      align: "start",
     },
   ],
 };

@@ -63,7 +63,6 @@ export const comboboxExamples: ExampleSet = {
           </Combobox>
         </div>
       ),
-      align: "start",
     },
     {
       id: "multiple",
@@ -118,7 +117,6 @@ export const comboboxExamples: ExampleSet = {
           </Combobox>
         </div>
       ),
-      align: "start",
     },
     {
       id: "grouped",
@@ -169,7 +167,6 @@ export const comboboxExamples: ExampleSet = {
           </Combobox>
         </div>
       ),
-      align: "start",
     },
   ],
 };
