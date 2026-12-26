@@ -214,7 +214,7 @@ What a page downloads for one import, in KB gzip without React, with the bundler
 | `SeriesChart` | 136.4 | 7.9 |
 | `RecorderPanel` | 72.3 | 45.3 |
 | `Conversation`, `ChatMessage` and `ChatComposer` | 51.2 | 40.6 |
-| Everything in `@fabrials/ui` | 455.8 | 292.1 |
+| Everything in `@fabrials/ui` | 455.8 | 292.2 |
 | Everything in `@fabrials/ai-ui` | 160.8 | 155.6 |
 
 `Toaster` was Sonner and is ours, on the toast of Base UI (*overlays*). The rest of what grew is what the pieces learnt to do.
@@ -345,14 +345,14 @@ None needed. `--fui-ticker-duration` and `--fui-ticker-delay`, which `NumberTick
 
 - **The two lists keep the beginning of their headings.** `docs-coverage.test.ts` reads the tables under `### What left …` and `### What arrived …`, here or, when this folder is gone, in `docs/migration-0.14.md`. Names are read from the first cells.
 - **Six pictures have no test**: `tests/visual/foundation.spec.ts-snapshots/commands-bulk-parts-*.png`.
-- **Joining with *site***, tried on its commit `a19390d3`: after this, its types, its lint, its generators and its 505 tests pass.
+- **Joining with *site***, tried on its commit `a9849597`: after this, its types, its lint, its generators, its 505 tests and its build pass.
   - What it deletes stays deleted: `components/ui/*`, `components/ui-demos*.tsx`, `components/examples/controls-012.tsx` and `components/specimens/metrics-and-patterns.tsx`.
   - `lib/ui-catalog.ts`: its groups and its sentences, with the lists of names of here.
   - `scripts/generate-shims.ts`: `coveredPrimitives(await fabrialsModules())` and `shimSource(shim)`, and no copy into `components/ui`.
   - The carousel comes from its address in `examples/carousel.tsx`, `demos/media.tsx` and `specimens/media.tsx`, and the panes from theirs in `demos/layout.tsx` and `specimens/layout.tsx`.
   - `demos/helpers.tsx`: a paragraph with the answer in place of `speechChunks`, and `useClock(1000)` in place of `subscribeTick`. `demos/numbers.tsx`: the paragraph with `absoluteFormat` goes. `docs/[slug]/page.tsx`: the `CodeBlock` with the library to install has `language="bash"`, and no `variant` or `label`.
   - Then `bun run registry:build`.
-- **Joining with *guards***, tried on its commit `abfebe57`: `chart.tsx` has its `labels`, and keeps `/* @__PURE__ */` before `memo`. In `default-locale-bench.stories.tsx`, its commas and the lines of here. In the unit tests, its assertions and the imports of here, with no line for `formatClock`, `firstDayOfWeek` and `sourcesLabel`.
+- **Joining with *guards***, tried on its commit `60e9e896`: `chart.tsx` has its `labels`, and keeps `/* @__PURE__ */` before `memo`. In `default-locale-bench.stories.tsx`, its commas and the lines of here. In the unit tests, its assertions, its import from `./read-styles` and the other imports of here, with no line for `formatClock`, `firstDayOfWeek` and `sourcesLabel` in `default-locale-probe.tsx`.
 - **What the other notes say that is no longer so**, for whoever folds them:
 
 | Note | Says | Now |
