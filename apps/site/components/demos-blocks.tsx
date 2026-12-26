@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { Button, Field, Input } from "@fabrials/ui";
 import { ExplorerDemo, categories, findProjects, projects } from "@/components/playground/explorer";
 import { Choice, Done, Facts, euros } from "@/components/playground/parts";
@@ -178,7 +178,7 @@ function DateRangeDemo() {
 
 function ElicitationDialogDemo() {
   const [asks, setAsks] = useState(false);
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState<ReactNode>(null);
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="outline" onClick={() => setAsks(true)}>
@@ -205,7 +205,15 @@ function ElicitationDialogDemo() {
                 },
                 respond: ({ action, content }) => {
                   setAsks(false);
-                  setAnswer(action === "accept" ? `The server got ${JSON.stringify(content)}.` : `The server was told: ${action}.`);
+                  setAnswer(
+                    action === "accept" ? (
+                      <>
+                        The server got <code className="font-mono text-[13px]">{JSON.stringify(content)}</code>
+                      </>
+                    ) : (
+                      `The server was told: ${action}.`
+                    ),
+                  );
                 },
               }
             : undefined

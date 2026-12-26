@@ -53,7 +53,7 @@ export const scenarios = [
     slug: "support",
     group: "With an agent",
     title: "Support inbox",
-    description: "A queue of tickets. An agent can ask to close one, and only a person can.",
+    description: "A queue of tickets. An agent can ask to close one, and only a person closes it.",
     pieces: ["list-box", "confirmation-dialog", "webmcp-provider"],
   },
   {

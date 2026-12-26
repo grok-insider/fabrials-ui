@@ -288,7 +288,9 @@ export default async function Docs({ params }: { params: Promise<{ slug: string 
             <ApiTable title={item.title} props={item.props} />
           </Section>
           <Section id="behavior" title="Behavior">
-            <p>{item.note}</p>
+            <p>
+              <Prose text={item.note} />
+            </p>
           </Section>
         </>
       )}
