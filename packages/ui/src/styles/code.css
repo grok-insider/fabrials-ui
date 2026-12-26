@@ -54,10 +54,6 @@
     width: 0.875rem;
     height: 0.875rem;
   }
-  .fui-code-panel-keys {
-    display: flex;
-    align-items: center;
-  }
   /* Code reads left to right in any page, its numbers on the left. */
   .fui-code-panel-body {
     direction: ltr;
@@ -153,16 +149,17 @@
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
-  /* The key that copies, at the end of the head. The words of a failure fold before the title is cut. */
+  /* The keys at the end of the head. The words of a failure come before all of them, so none moves, and fold before the title is cut. */
+  .fui-code-panel-keys,
   .fui-copy-key {
     display: flex;
     align-items: center;
-    gap: var(--fui-space-2);
   }
   .fui-code-panel-bar > :is(.fui-code-panel-keys, .fui-copy-key) {
     flex-shrink: 999;
   }
   .fui-copy-key-failure {
+    margin-inline-end: var(--fui-space-2);
     color: var(--foreground);
     font-size: var(--fui-text-label);
     line-height: var(--fui-leading-label);
@@ -567,6 +564,10 @@
     }
     .fui-annotation-number {
       border-color: currentColor;
+    }
+    /* A drawing with a colour of its own is not repainted. */
+    .fui-annotation-arrow {
+      color: inherit;
     }
     .fui-text-diff del,
     .fui-text-diff ins {

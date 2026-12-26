@@ -18,7 +18,7 @@ export function CopyKey({ text, labels }: CopyKeyProps) {
   const { status, copy } = useCopy();
   const Glyph = COPY_GLYPHS[status];
   return (
-    <span className="fui-copy-key" data-state={status === "idle" ? undefined : status}>
+    <span className="fui-copy-key">
       <CopyStatus failedClassName="fui-copy-key-failure" labels={{ copied: labels.copied, failed: labels.copyFailed }} status={status} />
       <IconKey
         className="fui-copy-button"

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
-import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, languageMark, packageCommand } from "../../packages/ui/src/index";
+import { CodePanel, CodeTabs, LanguageIcon, PackageInstall, Snippet, languageMark, packageCommand } from "../../packages/ui/src/index";
 import { languageMarks } from "../../packages/ui/src/language-marks";
 import { morePaths } from "../../packages/ui/src/language-marks-more";
 import { highlightedLanguages } from "../../packages/ui/src/syntax";
@@ -32,6 +32,13 @@ test("a code panel shows its file, marks lines and copies without removed lines"
   // Only the name c is boxed, not the c of each const.
   assert.equal(html.match(/<mark class="fui-code-word">/g)?.length, 1);
   assert.match(html, /<pre class="fui-code-panel-body" data-line-numbers="true"><code class="fui-code-lines" data-diff-gutter="true">/);
+});
+
+test("a line holds its break, so the text of a piece of code is the code", () => {
+  const code = "const total = 3;\n\nsend(total);";
+  const text = (piece: ReactNode) => renderToStaticMarkup(piece).match(/<pre[^]*<\/pre>/)![0].replace(/<[^>]+>/g, "");
+  assert.equal(text(<CodePanel code={`${code}\n`} language="ts" />), code);
+  assert.equal(text(<Snippet>{code}</Snippet>), code);
 });
 
 test("the plate of code is flat: no edge but in forced colours, and one rule for what stands before a line", () => {

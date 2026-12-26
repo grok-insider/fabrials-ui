@@ -128,11 +128,11 @@ test("after an answer the group can be read and focused but not changed, and eac
   await nine.click();
   await expect(nine).toHaveAttribute("aria-checked", "true");
 
-  // The panel under the group is a polite status with the verdict in words and an icon.
-  const panel = page.locator('[data-slot="choice-feedback"][data-tone="incorrect"]');
-  await expect(panel).toHaveAttribute("role", "status");
-  await expect(panel).toContainText("Not quite");
-  await expect(panel.locator("svg:visible")).toHaveCount(1);
+  // Under the group a polite status has the verdict in words and a glyph.
+  const verdict = page.locator('[data-slot="choice-feedback"][data-tone="incorrect"]');
+  await expect(verdict).toHaveAttribute("role", "status");
+  await expect(verdict).toContainText("Not quite");
+  await expect(verdict.locator("svg:visible")).toHaveCount(1);
 });
 
 test("the verdict takes the room that was kept for it, and an answer in Arabic or Hebrew starts where the others do", async ({ page }) => {
@@ -157,13 +157,49 @@ test("the verdict takes the room that was kept for it, and an answer in Arabic o
   expect(starts.map(({ direction }) => direction)).toEqual(["rtl", "rtl", "ltr"]);
   expect(new Set(starts.map(({ x }) => x)).size).toBe(1);
 
-  // The notice under the answers keeps their two lines: its glyph under the letters, its words under the words.
+  // The verdict under the answers keeps their two lines: its glyph under the letters, its words under the words.
   const [letters, words, glyph, verdict] = await page.getByRole("radiogroup", { name: "Evening, answered wrong" }).evaluate((group) =>
     [".fui-choice-marker", ".fui-choice-label", ".fui-choice-feedback svg:not(.fui-tone-glyph)", ".fui-choice-feedback .fui-alert-title"].map((part) =>
       Math.round(group.parentElement!.querySelector(part)!.getBoundingClientRect().x),
     ),
   );
   expect([glyph, verdict]).toEqual([letters, words]);
+});
+
+test("the verdict stands on the ground of its answers, with no plate, in forced colours too", async ({ page }) => {
+  await open(page);
+  const primes = page.getByRole("group", { name: "Primes, answered" });
+  const drawn = () =>
+    primes.evaluate((group) =>
+      [...group.parentElement!.querySelectorAll(".fui-choice-feedback")].map((verdict) => {
+        const { backgroundColor, borderTopWidth } = getComputedStyle(verdict);
+        const [title, words] = [".fui-alert-title", ".fui-alert-description"].map((part) => verdict.querySelector(part)!.getBoundingClientRect());
+        return {
+          filled: !backgroundColor.endsWith(", 0)"),
+          edge: borderTopWidth,
+          over: title!.top - verdict.previousElementSibling!.getBoundingClientRect().bottom,
+          under: verdict.getBoundingClientRect().bottom - words!.bottom,
+        };
+      }),
+    );
+  const bare = { filled: false, edge: "0px", over: 12, under: 0 };
+  expect(await drawn()).toEqual([bare, bare]);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await drawn()).toEqual([bare, bare]);
+});
+
+test("forced colors: a drawing is in the ink of the words beside it, in a page whose theme is not that of the system", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  for (const [id, drawings, least] of [
+    ["tests-answers-and-steps--pieces", "#storybook-root svg", 25],
+    ["tests-states-and-time--pieces", ".fui-countdown svg", 4],
+  ] as const) {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+    await expect(page.locator(drawings).first()).toBeVisible();
+    const inks = await page.locator(drawings).evaluateAll((all) => all.map((svg) => [svg.getAttribute("class"), getComputedStyle(svg).color, getComputedStyle(svg.parentElement!).color]));
+    expect(inks.length, id).toBeGreaterThanOrEqual(least);
+    expect(inks.filter(([, own, words]) => own !== words), id).toEqual([]);
+  }
 });
 
 test("forced colors: the pick has a bar, a verdict the shape of its glyph, and what is off the grey of the system", async ({ page }) => {
@@ -199,6 +235,9 @@ test("forced colors: the pick has a bar, a verdict the shape of its glyph, and w
   const off = page.getByRole("radiogroup", { name: "Time is up" });
   expect(await read(off.getByRole("radio", { name: "Bonjour" }))).toEqual({ edge: `2px solid ${grey}`, bar: "none", icon: "" });
   expect((await read(off.getByRole("radio", { name: "Bonsoir" }))).bar).toBe(`4px ${grey}`);
+  // The square of a rating that is off is as grey as its word.
+  const squares = page.getByRole("group", { name: "Off", exact: true }).locator(".fui-status-dot");
+  expect(await squares.evaluateAll((all) => [...new Set(all.map((square) => getComputedStyle(square).backgroundColor))])).toEqual([grey]);
 });
 
 const card = (page: Page) => page.getByRole("article", { name: "Card 3 of 20" });
@@ -570,7 +609,7 @@ test("the component pages draw: the choice group in context, the reveal card's p
   await expect(page.locator("#storybook-root h1").first()).toHaveText("Choice group");
   const group = page.getByRole("radiogroup", { name: "Which of these do you say in the evening?" });
   await group.getByRole("radio", { name: "Bonjour" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Bonsoir is the evening one" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Bonsoir is said from about six" })).toBeVisible();
   await page.goto("/iframe.html?id=components-choice-group--playground&viewMode=story&globals=theme:light");
   await expect(page.getByRole("radiogroup", { name: "Which of these do you say in the evening?" })).toBeVisible();
 
@@ -581,9 +620,13 @@ test("the component pages draw: the choice group in context, the reveal card's p
   await page.keyboard.press("Space");
   await expect(session.locator(".fui-reveal-card-back")).toContainText("the lighthouse");
   await page.keyboard.press("3");
-  // The next card comes up with the focus on it, and the count says one was reviewed.
-  await expect(page.getByRole("article", { name: "Card 2 of 3" })).toBeFocused();
-  await expect(page.getByText("Reviewed: 1")).toBeVisible();
+  // The next card comes up with the focus on it, and after the last one the first.
+  for (const name of ["Card 2 of 3", "Card 3 of 3"]) {
+    await expect(page.getByRole("article", { name })).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("3");
+  }
+  await expect(session).toBeFocused();
   await page.goto("/iframe.html?id=components-reveal-card--playground&viewMode=story&globals=theme:light");
   const card = page.getByRole("article", { name: "Card 3 of 20" });
   await card.getByRole("button", { name: "Show answer" }).click();

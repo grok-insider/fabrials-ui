@@ -167,7 +167,7 @@ function Bench() {
           </ChoiceGroup>
         </Frame>
       </Block>
-      <Block title="Answered" description="A right pick; a wrong pick with the right answer it missed; several answers marked one by one. Each has its panel.">
+      <Block title="Answered" description="A right pick; a wrong pick with the right answer it missed; several answers marked one by one. Each has its verdict under it.">
         <div className="catalogue-row" style={{ alignItems: "start" }}>
           <Frame width={360}>
             <div style={stack}>

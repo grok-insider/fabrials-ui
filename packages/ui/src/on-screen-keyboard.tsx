@@ -96,8 +96,8 @@ const HOLD_REPEAT_MS = 55;
 function editField(node: Editable, change: (value: string, start: number | null, end: number | null) => CaretEdit) {
   const next = change(node.value, node.selectionStart, node.selectionEnd);
   if (next.value !== node.value) setNativeValue(node, next.value);
-  // The controlled value lands on React's next commit: the caret goes back after it.
-  requestAnimationFrame(() => {
+  // React writes the controlled value when this event ends: the caret goes back right after, before another press reads it.
+  queueMicrotask(() => {
     try {
       node.setSelectionRange(next.caret, next.caret);
     } catch {
@@ -185,8 +185,8 @@ export function OnScreenKeyboard({
   };
 
   const onBackspace = (event: MouseEvent<HTMLButtonElement>) => {
-    // A press that already repeated ends with a click that must not delete once more.
-    if (repeated.current) {
+    // A press that already repeated ends with a click that must not delete once more. The click of a key (`detail` 0) ends none.
+    if (repeated.current && event.detail > 0) {
       repeated.current = false;
       return;
     }

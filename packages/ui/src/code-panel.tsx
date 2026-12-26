@@ -82,12 +82,13 @@ export type CodePanelProps = Omit<ComponentProps<"figure">, "title" | "children"
   labels?: Partial<CodePanelLabels>;
 };
 
-type CodeLineProps = { tokens: SyntaxToken[]; change?: "added" | "removed"; highlighted: boolean; names?: RegExp };
+type CodeLineProps = { tokens: SyntaxToken[]; change?: "added" | "removed"; highlighted: boolean; names?: RegExp; last: boolean };
 
 const sameLine = (before: CodeLineProps, after: CodeLineProps) =>
   before.change === after.change &&
   before.highlighted === after.highlighted &&
   before.names === after.names &&
+  before.last === after.last &&
   before.tokens.length === after.tokens.length &&
   before.tokens.every(({ text, type }, index) => text === after.tokens[index]!.text && type === after.tokens[index]!.type);
 
@@ -104,24 +105,25 @@ const mark = (text: string, names: RegExp) =>
   );
 
 // While an answer is written, all its code is read again with every piece that arrives, and only the lines that came out different are drawn.
-const CodeLine = memo(function CodeLine({ tokens, change, highlighted, names }: CodeLineProps) {
+const CodeLine = memo(function CodeLine({ tokens, change, highlighted, names, last }: CodeLineProps) {
   // Changed lines are <ins> and <del>, so assistive technology hears the change, not just a colour.
   const Line = change === "added" ? "ins" : change === "removed" ? "del" : "span";
   return (
     <Line className="fui-code-line" data-highlighted={highlighted || undefined} data-diff={change}>
-      {tokens.length
-        ? tokens.map(({ text, type }, index) => {
-            const words = names ? mark(text, names) : text;
-            return type ? (
-              <span key={index} className={`fui-token-${type}`}>
-                {words}
-              </span>
-            ) : (
-              words
-            );
-          })
-        : // A plain space keeps an empty line's height; a zero-width space would paste into code as an invalid character.
-          " "}
+      {tokens.map(({ text, type }, index) => {
+        const words = names ? mark(text, names) : text;
+        return type ? (
+          <span key={index} className={`fui-token-${type}`}>
+            {words}
+          </span>
+        ) : (
+          words
+        );
+      })}
+      {
+        // The break is part of the line. Without it a selection loses its blank lines, and every line in an editor that reads only the text.
+        last ? null : "\n"
+      }
     </Line>
   );
 }, sameLine);
@@ -146,7 +148,9 @@ export function CodeLines({ code, language, highlightLines, addedLines, removedL
       {lines.map((tokens, index) => {
         const line = index + 1;
         const change = addedLines?.includes(line) ? "added" : removedLines?.includes(line) ? "removed" : undefined;
-        return <CodeLine key={index} tokens={tokens} change={change} highlighted={Boolean(highlightLines?.includes(line))} names={names} />;
+        return (
+          <CodeLine key={index} tokens={tokens} change={change} highlighted={Boolean(highlightLines?.includes(line))} names={names} last={line === lines.length} />
+        );
       })}
     </code>
   );
@@ -261,7 +265,7 @@ export function CodeTabs({
             </BaseTabs.Tab>
           ))}
         </BaseTabs.List>
-        {active && <CopyKey labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
+        {active && <CopyKey key={active.value} labels={labels} text={active.copyValue ?? withoutLines(active.code, active.removedLines)} />}
       </div>
       {items.map(({ value: tab, code, language, lineNumbers, highlightLines, addedLines, removedLines, highlightWords, children }) => (
         // The tab panel is the box that scrolls: it has its tab's name and is a tab stop already.

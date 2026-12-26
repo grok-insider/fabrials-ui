@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { AnnotationList, CodeLines, CopyButton, LanguageIcon, MarkedText } from "@fabrials/ui";
+import { AnnotationList, CodeLines, CodeTabs, CopyButton, LanguageIcon, MarkedText, StepControls, useStepPlayer } from "@fabrials/ui";
 
 /** How many memoized pieces React drew in its last commit. It marks each for its developer tools, which is where this listens. */
 const drawn = vi.hoisted(() => {
@@ -31,8 +31,9 @@ const lines = ["const total = 3;", "// a note", "send(total);"];
 test("while code is written, only the lines that changed are drawn again", () => {
   const { rerender } = render(<CodeLines code={lines.join("\n")} highlightWords={["total"]} language="ts" />);
   expect(drawn.last).toBe(3);
+  // A new line, and the one before it, which is no longer the last and gets its break.
   rerender(<CodeLines code={[...lines, "do"].join("\n")} highlightWords={["total"]} language="ts" />);
-  expect(drawn.last).toBe(1);
+  expect(drawn.last).toBe(2);
   rerender(<CodeLines code={[...lines, "done();"].join("\n")} highlightWords={["total"]} language="ts" />);
   expect(drawn.last).toBe(1);
   // The same words in a new array are the same words.
@@ -87,4 +88,24 @@ test("a key that copies keeps its name, shows what came of it, and says when the
   expect(getByRole("button", { name: "Copy the reference" })).toBe(key);
   // A button hides from a reader what is inside it, so the news stands beside it.
   expect(key.querySelector("[aria-live]")).toBeNull();
+});
+
+test("the tick of a copy is of the sample that was copied, and goes when another tab is shown", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const samples = ["npm", "bun"].map((name) => ({ value: name, label: name, code: `${name} add dates` }));
+  const { getByRole } = render(<CodeTabs items={samples} />);
+  const glyph = () => getByRole("button", { name: "Copy code" }).querySelector("svg")!.classList;
+  await user.click(getByRole("button", { name: "Copy code" }));
+  expect(glyph()).toContain("lucide-check");
+  await user.click(getByRole("tab", { name: "bun" }));
+  expect(glyph()).toContain("lucide-copy");
+});
+
+test("a host that holds the step and refuses the next one is asked for that one again", () => {
+  const asked: number[] = [];
+  const Held = () => <StepControls {...useStepPlayer({ count: 5, index: 0, onIndexChange: (index) => void asked.push(index) })} />;
+  const { getByRole } = render(<Held />);
+  for (let press = 0; press < 4; press += 1) fireEvent.click(getByRole("button", { name: "Next step" }));
+  expect(asked).toEqual([1, 1, 1, 1]);
 });

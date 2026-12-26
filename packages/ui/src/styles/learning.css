@@ -141,9 +141,11 @@
       background: GrayText;
     }
   }
-  /* Under the answers, its glyph stands under their letters and its words under theirs. */
+  /* A notice without its plate, on the ground of the answers: its glyph is in the column of their letters and its words in that of theirs. */
   .fui-choice-feedback {
-    padding-inline: var(--fui-space-3);
+    padding: 0 var(--fui-space-3);
+    border: 0;
+    background: none;
   }
   /* A card's plate with a question on it. The answer comes under it, past a line, in a live region that is empty until then. */
   .fui-reveal-card-answer {
@@ -191,6 +193,11 @@
   /* A key that is off loses its ink, and its mark with it. */
   .fui-rating[data-disabled]:not([data-loading]) .fui-status {
     --fui-status-color: currentColor;
+  }
+  @media (forced-colors: active) {
+    .fui-rating[data-disabled]:not([data-loading]) .fui-status-dot {
+      background: GrayText;
+    }
   }
   .fui-rating-key,
   .fui-rating-hint {
@@ -400,6 +407,10 @@
     .fui-countdown {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+    /* A drawing with a colour of its own is not repainted: without it, it has that of its words. */
+    .fui-countdown-icon {
+      color: inherit;
     }
   }
 }

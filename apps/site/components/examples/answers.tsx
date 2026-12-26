@@ -7,28 +7,26 @@ import type { ExampleSet } from "./types";
 const stack = { display: "grid", gap: "var(--fui-space-3)", minWidth: 0 } as const;
 const column = { ...stack, inlineSize: "min(100%, 32rem)" } as const;
 const question = { margin: 0, fontWeight: 600 } as const;
-const muted = { margin: 0, color: "var(--muted-foreground)", fontSize: "var(--fui-text-xs)" } as const;
 
 function OneAnswer() {
   const [value, setValue] = useState<string | null>(null);
-  const checked = value != null;
+  const right = value === "bonsoir";
   return (
     <div style={column}>
       <p id="choice-question" style={question}>
         Which of these do you say in the evening?
       </p>
       <ChoiceGroup
-        aria-describedby="choice-hint"
         aria-labelledby="choice-question"
         onValueChange={setValue}
-        result={checked ? (value === "bonsoir" ? "correct" : "incorrect") : undefined}
+        result={value ? (right ? "correct" : "incorrect") : undefined}
         shortcuts
         value={value}
       >
         <ChoiceOption value="bonjour">
           <span lang="fr">Bonjour</span>
         </ChoiceOption>
-        <ChoiceOption description="From about six in the evening." value="bonsoir">
+        <ChoiceOption value="bonsoir">
           <span lang="fr">Bonsoir</span>
         </ChoiceOption>
         <ChoiceOption ruledOut value="merci">
@@ -38,19 +36,10 @@ function OneAnswer() {
           <span lang="fr">Salut</span>
         </ChoiceOption>
       </ChoiceGroup>
-      <p id="choice-hint" style={muted}>
-        Press A to D, or pick one.
-      </p>
-      {checked ? (
-        value === "bonsoir" || value === "salut" ? (
-          <ChoiceFeedback tone={value === "bonsoir" ? "correct" : "partial"}>
-            {value === "bonsoir" ? "That is the evening one." : "Salut works any time of day; Bonsoir is the evening one."}
-          </ChoiceFeedback>
-        ) : (
-          <ChoiceFeedback tone="incorrect">
-            <span lang="fr">Bonjour</span> is for the day; <span lang="fr">Bonsoir</span> from about six.
-          </ChoiceFeedback>
-        )
+      {value ? (
+        <ChoiceFeedback tone={right ? "correct" : "incorrect"}>
+          <span lang="fr">Bonsoir</span> is said from about six.
+        </ChoiceFeedback>
       ) : null}
     </div>
   );
@@ -107,34 +96,30 @@ import { ChoiceFeedback, ChoiceGroup, ChoiceOption } from "@fabrials/ui";
 
 export function Evening() {
   const [value, setValue] = useState<string | null>(null);
+  const right = value === "bonsoir";
   return (
-    <>
+    <div className="grid gap-3">
       <p id="evening-question">Which of these do you say in the evening?</p>
       <ChoiceGroup
         aria-labelledby="evening-question"
         value={value}
         onValueChange={setValue}
-        result={
-          value ? (value === "bonsoir" ? "correct" : "incorrect") : undefined
-        }
+        result={value ? (right ? "correct" : "incorrect") : undefined}
         shortcuts
       >
         <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
-        <ChoiceOption value="bonsoir" description="From about six.">
-          Bonsoir
-        </ChoiceOption>
+        <ChoiceOption value="bonsoir">Bonsoir</ChoiceOption>
         <ChoiceOption value="merci" ruledOut>
           Merci
         </ChoiceOption>
+        <ChoiceOption value="salut">Salut</ChoiceOption>
       </ChoiceGroup>
       {value ? (
-        <ChoiceFeedback tone={value === "bonsoir" ? "correct" : "incorrect"}>
-          {value === "bonsoir"
-            ? "That is the evening one."
-            : "Bonsoir is the evening one."}
+        <ChoiceFeedback tone={right ? "correct" : "incorrect"}>
+          Bonsoir is said from about six.
         </ChoiceFeedback>
       ) : null}
-    </>
+    </div>
   );
 }`,
   examples: [
@@ -157,12 +142,14 @@ export function Evening() {
       title: "Answered",
       description:
         "A `result` on the group turns it read-only and marks the pick as right or wrong; `missed` marks the right answer that was not picked. Each mark is a glyph and a word a screen reader hears, and `ChoiceFeedback` says what became of the answer.",
-      code: `<ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
-  <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
-  <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>
-  <ChoiceOption value="salut">Salut</ChoiceOption>
-</ChoiceGroup>
-<ChoiceFeedback tone="incorrect">Bonsoir is the evening one.</ChoiceFeedback>`,
+      code: `<div className="grid gap-3">
+  <ChoiceGroup result="incorrect" value="bonjour" aria-label="Evening, answered">
+    <ChoiceOption value="bonjour">Bonjour</ChoiceOption>
+    <ChoiceOption value="bonsoir" result="missed">Bonsoir</ChoiceOption>
+    <ChoiceOption value="salut">Salut</ChoiceOption>
+  </ChoiceGroup>
+  <ChoiceFeedback tone="incorrect">Bonsoir is the evening one.</ChoiceFeedback>
+</div>`,
       render: () => <Answered />,
       align: "start",
     },
@@ -170,10 +157,10 @@ export function Evening() {
 };
 
 const RATINGS = [
-  { value: "again", label: "Again", hint: "In 1 minute", tone: "danger" as const },
-  { value: "hard", label: "Hard", hint: "In 2 days", tone: "warning" as const },
-  { value: "good", label: "Good", hint: "In 5 days", tone: "success" as const },
-];
+  { value: "again", label: "Again", hint: "In 1 minute", tone: "danger" },
+  { value: "hard", label: "Hard", hint: "In 2 days", tone: "warning" },
+  { value: "good", label: "Good", hint: "In 5 days", tone: "success" },
+] as const;
 
 const CARDS = [
   { front: "le phare", back: "the lighthouse", translation: "a tower with a light that guides ships" },
@@ -184,38 +171,30 @@ const CARDS = [
 function Session() {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [rated, setRated] = useState(0);
   const card = CARDS[index]!;
-  const done = index >= CARDS.length;
   return (
     <div style={column}>
-      {done ? (
-        <p style={{ margin: 0 }}>That is the session: {rated} cards reviewed.</p>
-      ) : (
-        <RevealCard
-          back={
-            <span style={stack}>
-              <strong style={{ fontSize: "var(--fui-text-lg)" }}>{card.back}</strong>
-              <span style={{ color: "var(--muted-foreground)" }}>{card.translation}</span>
-            </span>
-          }
-          front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>{card.front}</strong>}
-          label={`Card ${index + 1} of ${CARDS.length}`}
-          onRevealedChange={setRevealed}
-          revealed={revealed}
-        >
-          <RatingBar
-            label="How well did you know it?"
-            onRate={() => {
-              setRated((count) => count + 1);
-              setRevealed(false);
-              setIndex((at) => at + 1);
-            }}
-            options={RATINGS}
-          />
-        </RevealCard>
-      )}
-      <p style={muted}>Reviewed: {rated}</p>
+      <RevealCard
+        back={
+          <span style={stack}>
+            <strong style={{ fontSize: "var(--fui-text-lg)" }}>{card.back}</strong>
+            <span style={{ color: "var(--muted-foreground)" }}>{card.translation}</span>
+          </span>
+        }
+        front={<strong style={{ fontSize: "var(--fui-text-xl)" }}>{card.front}</strong>}
+        label={`Card ${index + 1} of ${CARDS.length}`}
+        onRevealedChange={setRevealed}
+        revealed={revealed}
+      >
+        <RatingBar
+          label="How well did you know it?"
+          onRate={() => {
+            setRevealed(false);
+            setIndex((at) => (at + 1) % CARDS.length);
+          }}
+          options={RATINGS}
+        />
+      </RevealCard>
     </div>
   );
 }
@@ -227,10 +206,10 @@ export const revealCardExamples: ExampleSet = {
 import { RatingBar, RevealCard } from "@fabrials/ui";
 
 const RATINGS = [
-  { value: "again", label: "Again", hint: "In 1 minute" },
-  { value: "hard", label: "Hard", hint: "In 2 days" },
-  { value: "good", label: "Good", hint: "In 5 days" },
-];
+  { value: "again", label: "Again", hint: "In 1 minute", tone: "danger" },
+  { value: "hard", label: "Hard", hint: "In 2 days", tone: "warning" },
+  { value: "good", label: "Good", hint: "In 5 days", tone: "success" },
+] as const;
 
 export function ReviewSession({
   cards,
@@ -252,7 +231,7 @@ export function ReviewSession({
         options={RATINGS}
         onRate={() => {
           setRevealed(false);
-          setIndex((at) => at + 1);
+          setIndex((at) => (at + 1) % cards.length);
         }}
       />
     </RevealCard>

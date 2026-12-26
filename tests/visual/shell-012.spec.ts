@@ -450,10 +450,7 @@ test("a key types at the caret and the field keeps the focus and the value", asy
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("qw");
 
-  // The caret is where it was: ArrowLeft in the field, then a key goes in the middle. The keyboard puts the caret back on
-  // the frame after it writes (the controlled value lands on React's commit), so what moves it waits for that frame.
-  const written = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await written();
+  // The caret is where it was: ArrowLeft in the field, then a key goes in the middle.
   await page.keyboard.press("ArrowLeft");
   await key(keyboard, "e").click();
   await expect(input).toHaveValue("qew");
@@ -461,10 +458,20 @@ test("a key types at the caret and the field keeps the focus and the value", asy
   await expect(input).toBeFocused();
 
   // A selection is replaced.
-  await written();
   await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(1, 2));
   await key(keyboard, "z").click();
   await expect(input).toHaveValue("qzw");
+
+  // Two presses with no frame between them, as fast thumbs on a busy phone: the second types where the first left the caret.
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(1, 1));
+  await keyboard.evaluate(async (node) => {
+    for (const name of ["a", "s"]) {
+      node.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+      await Promise.resolve();
+    }
+  });
+  await expect(input).toHaveValue("qaszw");
+  expect(await input.evaluate((node: HTMLInputElement) => [node.selectionStart, node.selectionEnd])).toEqual([3, 3]);
 
   // Hiding the keyboard gives the device's own back.
   await page.getByTestId("keyboard-latin").getByRole("button", { name: "Hide the keyboard" }).click();
@@ -497,6 +504,16 @@ test("backspace held down deletes a whole cluster at a time, and the release add
   expect(/[\uD800-\uDFFF]/.test(held)).toBe(false);
   await page.waitForTimeout(200);
   await expect(input).toHaveValue(held);
+
+  // Held and slid off the key, it stops there; the next press of the key, with Enter, deletes one more.
+  await input.fill("abcdefghijklmnopqrstuvwxyz");
+  await page.mouse.down();
+  await expect(input).not.toHaveValue(/z$/);
+  await page.mouse.move(target.cx, target.bottom + 120, { steps: 4 });
+  await page.mouse.up();
+  const left = await input.inputValue();
+  await back.press("Enter");
+  await expect(input).toHaveValue(left.slice(0, -1));
 });
 
 test("a right-to-left keyboard puts its first key at the right", async ({ page }) => {

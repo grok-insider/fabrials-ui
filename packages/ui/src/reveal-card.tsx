@@ -186,8 +186,8 @@ export type RatingBarProps<Value extends string = string> = Omit<ComponentProps<
   shortcuts?: boolean;
   /**
    * One rating per card: after the first, the bar takes no other until it is mounted again or `resetKey` changes (pass the
-   * card's id), so a second press that lands before the next card is drawn rates nothing. `false` for a rating a person
-   * may change.
+   * card's id, and something new after a rating that could not be saved), so a second press that lands before the next card is
+   * drawn rates nothing. `false` for a rating a person may change.
    */
   once?: boolean;
   resetKey?: unknown;

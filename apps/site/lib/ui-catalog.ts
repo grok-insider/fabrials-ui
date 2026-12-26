@@ -3376,7 +3376,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["RatingBar.pending", "boolean", "A rating is being saved: the buttons stay as they are and take no rating. Default false."],
       ["RatingBar.shortcuts", "boolean", "The keys give their rating from anywhere on the page that is not a field. Default on."],
       ["RatingBar.once", "boolean", "One rating per card: a second press that lands before the next card is drawn rates nothing. `false` for a rating a person may change. Default true."],
-      ["RatingBar.resetKey", "unknown", "What tells one card from the next (its id): when it changes, the bar takes a rating again. A bar that is mounted again needs none."],
+      ["RatingBar.resetKey", "unknown", "What tells one card from the next (its id): when it changes, the bar takes a rating again. Change it too when a rating could not be saved. A bar that is mounted again needs none."],
     ],
     "The answer comes in under the question, so both stay readable and nothing is hidden from a screen reader. It sits in a live region that exists before the reveal, so it is announced; it fades in after a press, and is there at once after a key and under reduced motion. After a reveal made on the card, focus moves to the card itself; call focus() on its ref to bring focus back for the next card. The host owns the card's content, what a rating means and when the next card comes.",
   ),
