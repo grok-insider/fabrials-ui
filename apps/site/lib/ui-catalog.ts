@@ -121,7 +121,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "avatar-group",
     "Avatar group",
     "Media",
-    "People as overlapping avatars, each initials on a colour of their own, a count for the rest, and presence badges.",
+    "The people of a record as overlapping avatars, with a count for the rest.",
     ["AvatarGroup", "AvatarGroupCount", "AvatarBadge", "avatarTint"],
     [
       ["AvatarGroup max", "number", "Draws that many faces and folds the rest into +N; a count of one shows the face instead."],
@@ -133,13 +133,13 @@ export const uiCatalog: UiCatalogItem[] = [
       ["AvatarFallback tint", "boolean", "Initials on a tint of one of the five data hues, picked from the initials (avatarTint); false keeps the neutral surface; --fui-avatar-tint sets a hue of your own."],
       ["--fui-avatar-ring", "CSS property", "The colour each face is ringed in, and a badge's edge: the page by default, the card inside a Card; set it on a surface of your own."],
     ],
-    "shadcn's names (the avatar shim). A face is not a name: write the people and their status next to the group too, or name the group (role img and aria-label) when the list beside it already names them.",
+    "shadcn's names (the avatar shim). A face is not a name, and a presence badge is a dot: write the people and their status next to the group too, or name the group (role img and aria-label) when the list beside it already names them.",
   ),
   ui(
     "button",
     "Button",
     "Controls",
-    "The action control. One primary action per task, with quiet alternatives.",
+    "What starts an action: one primary for each task, and quieter ones beside it.",
     ["Button", "buttonVariants"],
     [
       ["variant", "default | accent | outline | secondary | ghost | destructive | link", "Visual weight of the action. default is ink, the primary; accent (Stormlight) only when one action must stand out."],
@@ -158,7 +158,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "icon-button",
     "Icon button",
     "Controls",
-    "An icon-only button that always has a name: 40 px, a tooltip on hover and on keyboard focus, an optional shortcut.",
+    "A button that is only an icon, with a name that is also its tooltip.",
     ["IconButton"],
     [
       ["label", "string", "The name: aria-label, or a hidden text node with textName. Required, because an icon is not a name."],
@@ -176,7 +176,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "file-input",
     "File input",
     "Forms",
-    "A file picker that is a button, with the chosen name, a clear action, a description and an error.",
+    "A file picker that is a button, and says which file was chosen.",
     ["FileInput"],
     [
       ["label", "ReactNode", "The text of the button, in the interface's language. The browser's own \"Choose File\" is never shown."],
@@ -451,7 +451,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "video-player",
     "Video player",
     "Media",
-    "A video with our controls over the browser's element: the keys people know, captions, speed and full screen.",
+    "A video with captions, speed and full screen, and the keys people know from other players.",
     ["VideoPlayer"],
     [
       ["src", "string", "The file."],
@@ -502,7 +502,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "spreadsheet",
     "Spreadsheet",
     "Lists and tables",
-    "A read-only workbook: letters and row numbers that stay in view, frozen panes, merged cells, sheet tabs.",
+    "A workbook to read and to copy from: letters, row numbers and a tab for each sheet.",
     ["Spreadsheet", "cellText", "cellAddress", "columnName"],
     [
       ["workbook", "{ sheets: { name, rows, columnWidths?, merges?, frozen?, truncated? }[] }", "The sheets to read, as rows of cells. A cell is a value or { value, text?, formula?, error? }, where text is what the file showed."],
@@ -516,7 +516,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["labels", "Partial<SpreadsheetLabels>", "The words of the sheet: the name of its tabs, that it is empty or cut, and what a copy says. A LabelsProvider sets them (scope spreadsheet)."],
       ["readSpreadsheet", "(file, { locale?, maxCells?, name? }) => Promise<Workbook>", "From `@fabrials/ui/spreadsheet`. It reads CSV, TSV and .xlsx in the browser with no dependency, and lets the page draw as it goes. A sheet with more than maxCells (1,000,000) is cut and says so; an old .xls is refused with a SpreadsheetError."],
     ],
-    "One tab stop: the arrows move the active cell, Home and End go to the row's ends (with Ctrl, the sheet's), Page keys move a screen, Ctrl+C copies the cell. The bar says the address and the contents, with the formula first when there is one. What the file freezes stays in view while it leaves a third of the grid to the rest. Only the cells on screen are drawn. The reader keeps formulas' last results; it does not recalculate.",
+    "One tab stop: the arrows move the active cell, Home and End go to the row's ends (with Ctrl, the sheet's), Page keys move a screen, Ctrl+C copies the cell. The bar says the address and the contents, with the formula first when there is one. Merged cells are one cell, and frozen panes stay in view while they leave a third of the grid to the rest. Only the cells on screen are drawn. The reader keeps formulas' last results; it does not recalculate.",
   ),
   ui(
     "calendar",
@@ -987,7 +987,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "badge",
     "Badge",
     "Status",
-    "A short fact as a tag tinted by its tone, with an icon or a count. A state on its own is a StatusDot.",
+    "A short fact as a tag, such as a version or a count; a state on its own is a StatusDot.",
     ["Badge", "badgeVariants"],
     [
       ["tone", "neutral | info | success | warning | danger", "Colours the tint and the words, which say the same. neutral by default; accent is another name for info."],
@@ -1065,7 +1065,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "progress",
     "Progress",
     "Status",
-    "How far a task has gone: a bar or a ring, with its label, value and hint; steps; and the working light while the total is not known yet.",
+    "How far a task has gone: a bar, a ring or steps, and a light while the total is not known.",
     ["Progress", "ProgressLabel", "ProgressValue", "ProgressTrack", "ProgressIndicator"],
     [
       ["value", "number | null", "How far it has gone, from min (0) to max (100). Leave it out or pass null while the total is not known yet: the working light crosses the track (a dashed line under reduced motion), and holds still once the tone is success or danger."],
@@ -1148,7 +1148,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "scroll-area",
     "Scroll area",
     "Layout",
-    "A region that scrolls without moving the page: a slim thumb that is quiet until it scrolls, its own focus ring, and edges that fade where there is more.",
+    "A region that scrolls inside the page, with a slim thumb and a fade where there is more.",
     ["ScrollArea", "ScrollBar"],
     [
       ["children", "ReactNode", "The content, taller or wider than the region. Give the region a height or max-height (and a width for a row)."],
@@ -1442,7 +1442,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "series-chart",
     "Series chart",
     "Numbers and charts",
-    "Bars or lines over one scale, with a legend, a tip for each point and a table for a screen reader.",
+    "Bars or lines over one scale, with a legend and the figures of each point.",
     ["SeriesChart"],
     [
       ["data", "record[]", "One row for each point. A value that is null, missing or not a number is a gap: a dash in the table, nothing in the tip, a break in the line. A 0 is a value."],
@@ -1459,13 +1459,13 @@ export const uiCatalog: UiCatalogItem[] = [
       ["labels", "Partial<SeriesChartLabels>", "The words of the tip, the table and the empty plot. A LabelsProvider sets them for every chart (scope chart)."],
       ["locale", "Intl.LocalesArgument", "The locale values are written in when there is no yFormat: this prop, else a LabelsProvider's, else English."],
     ],
-    "The pointer reads a point at a time, and so do the arrows once the plot has focus; Home and End go to its ends and Escape lets go. A press on a key of the legend shows that series by itself, and a second one brings the others back; with Shift, Ctrl, Alt or ⌘ it takes off just that one. The scale reads from left to right on any page. Put two measures of different units in two charts: they have no scale in common. The keys are ChartLegend, LegendItem and Swatch, for a visual of your own; a line inside a figure is a Sparkline.",
+    "The pointer reads a point at a time, and so do the arrows once the plot has focus; Home and End go to its ends and Escape lets go. A press on a key of the legend shows that series by itself, and a second one brings the others back; with Shift, Ctrl, Alt or ⌘ it takes off just that one. The scale reads from left to right on any page. A screen reader has the figures as a table. Put two measures of different units in two charts: they have no scale in common. The keys are ChartLegend, LegendItem and Swatch, for a visual of your own; a line inside a figure is a Sparkline.",
   ),
   ui(
     "workspace-shell",
     "Workspace shell",
     "Layout",
-    "Navigation, a header slot and the main task.",
+    "The frame of an app: its navigation, a bar over the page, and the page.",
     ["WorkspaceShell"],
     [
       ["navigation", "ReactNode", "The product's navigation, before the page: a Sidebar."],
@@ -1549,7 +1549,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "state-panel",
     "State panel",
     "Status",
-    "Loading, empty, error, stale and offline states.",
+    "What stands in a list or a panel that is loading, empty, stale, offline or in error.",
     ["StatePanel"],
     [
       ["state", "loading | empty | error | stale | offline | success", "What the region is in. It picks the icon and how it is announced: error is an alert, the rest a status."],
@@ -1602,7 +1602,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "filter-chip",
     "Filter chip",
     "Controls",
-    "An active filter: its name and value, and a clear key of its own, a link or a button.",
+    "An active filter, with its name, its value and a key that clears it.",
     ["FilterChip"],
     [
       ["label", "string", "The filter name."],
@@ -1621,7 +1621,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "truncated-text",
     "Truncated text",
     "Text and code",
-    "One line of text that ends where its box does, with the whole of it in a tooltip while it is cut.",
+    "A line of text that ends where its box does, with all of it in a tooltip while it is cut.",
     ["TruncatedText"],
     [
       ["children", "string", "The whole text. What does not fit ends in an ellipsis."],
@@ -1678,7 +1678,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "settings-section",
     "Settings section",
     "Layout",
-    "A settings row with the title, description and status on the left and the controls on the right.",
+    "A row of settings: what it is and how it stands at the start, and its controls at the end.",
     ["SettingsSection"],
     [
       ["title", "ReactNode", "The name of the setting, as a heading that names the section."],
@@ -1712,7 +1712,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "conversation",
     "Conversation",
     "Chat",
-    "The log a chat fills: it opens at the latest message, follows an answer while it arrives, lets go when the reader scrolls away, and keeps a rail of their own messages.",
+    "The log of a chat: it follows an answer while it arrives, and lets go when the reader scrolls up.",
     [
       "Conversation",
       "ConversationContent",
@@ -1761,7 +1761,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "chat-message",
     "Chat message",
     "Chat",
-    "A turn of a conversation: what the reader asked in a bubble, the answer in ink on the page, and the keys under each.",
+    "A turn of a conversation: a question in a bubble, or an answer in ink on the page, and its keys.",
     ["ChatMessage", "MessageActions", "MessageAction", "CopyMessageAction", "MessageTimestamp"],
     [
       ["from", "ChatRole", "user, assistant or system. A user's turn is a bubble at the end of the row."],
@@ -1815,7 +1815,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "chat-composer",
     "Chat composer",
     "Chat",
-    "Where a message is written: a field that grows, the files over it, the tools under it, and one key that sends and stops.",
+    "Where a message is written: a field that grows, its files, its tools, and one key to send or stop.",
     ["ChatComposer", "ComposerToggle", "ComposerButton"],
     [
       ["value", "string", "What is written, controlled with onValueChange."],
@@ -1853,7 +1853,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "composer-select",
     "Composer select and menu",
     "Chat",
-    "Two keys of a composer: one picks a value (a model, an effort, a mode) and one opens a menu, in the look of the toggles beside them.",
+    "Two keys of a composer: one picks a value, such as a model or an effort, and one opens a menu.",
     ["ComposerSelect", "ComposerMenu"],
     [
       ["ComposerSelect.value", "string", "The value in use."],
@@ -1926,7 +1926,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "use-attachments",
     "Attachments in a composer",
     "Chat",
-    "The files a composer holds and their way up: the library keeps their state and draws it, and the host supplies the uploader.",
+    "The files of a composer on their way up: the library keeps their state, and the host sends them.",
     ["useAttachments", "AttachmentsError"],
     [
       ["upload", "(file, { signal, onProgress }) => Promise<T>", "The host's uploader. Nothing in the package knows a URL or calls fetch. Aborting signal gives the file up."],
@@ -1960,7 +1960,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "agent-thinking",
     "Agent thinking",
     "Agents",
-    "The line that says an agent is working on a reply: a mark, what it is doing and the time it has taken.",
+    "The line that says an agent is working on a reply: what it is doing, and for how long.",
     ["AgentThinking", "AgentMark", "agentActivities"],
     [
       ["activity", "thinking | searching | reading | writing | running | rendering | uploading", "The kind of work. It picks the mark and, without a label, the words. thinking by default."],
@@ -2014,7 +2014,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "tool-call",
     "Tool call",
     "Agents",
-    "A tool call inside an answer: its name, what it was given, what it answered and how long it took. It can ask before it runs.",
+    "A tool call inside an answer: what it was given, what it answered, and the yes it may need.",
     ["ToolCall", "toolCallLabel", "toolPayload"],
     [
       ["name", "string", "The tool's name, as the host knows it (search_docs)."],
@@ -2080,7 +2080,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "code-block",
     "Code block and markdown",
     "Chat",
-    "The code in an answer, on the surface of CodePanel, and styles for the rest of the rendered markdown.",
+    "The code in an answer, and the styles of the rest of its markdown.",
     ["CodeBlock"],
     [
       ["code", "string", "The source. Copy and download take it, without the removed lines."],
@@ -2122,7 +2122,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "markdown-helpers",
     "Markdown helpers",
     "Chat",
-    "Three pure functions a host wires into its own markdown pipeline, and the list of callout kinds. No React and no dependency.",
+    "Pure functions for a host's own markdown pipeline, with no React and no dependency.",
     ["calloutOf", "calloutKind", "CALLOUT_KINDS", "textDirection", "normalizeMath"],
     [
       ["calloutOf(text)", "({ kind, title, rest }) | null", "Reads the first line of a blockquote: [!TIP], [!TIP] A title, > [!warning] Body, any case. null keeps a plain quote a quote."],
@@ -2245,7 +2245,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "provider-card",
     "Provider card",
     "Providers and accounts",
-    "How much is left of each limit of an account and when it comes back, with its balance and its reset credits.",
+    "How much is left of each limit of an account, when it comes back, and its reset credits.",
     ["ProviderCard", "ProviderReadings", "ResetInventory", "BalanceCard", "ObservationStatus"],
     [
       ["ProviderCard.provider", "ProviderOutput", "What the provider reports: its name, its plan and its lines. A progress line is a limit, an error stands over the limits, and any other line is a fact under them."],
@@ -2308,7 +2308,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "consumption-view",
     "Consumption view",
     "Providers and accounts",
-    "What a person's clients used: three figures, a breakdown by one thing at a time, and the state of each source.",
+    "What a person's clients used: three figures, and a breakdown by one thing at a time.",
     ["ConsumptionView", "SynchronizedConsumption"],
     [
       ["ConsumptionView.report", "ConsumptionReport", "The total, the rows by day, account, client, model, session and project, and the sources they come from."],
@@ -2345,7 +2345,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "api-key-form",
     "API key form",
     "Providers and accounts",
-    "What an account with a key of its own needs, for a form of yours: the provider, the name and the key.",
+    "The fields of an account that has a key of its own: the provider, the name and the key.",
     ["ApiKeyFields", "ApiKeyForm"],
     [
       ["ApiKeyFields.provider", "string", "The identifier of the provider that is chosen. In a form its name is `provider`."],
@@ -2371,7 +2371,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "hosted-migration",
     "Hosted migration",
     "Providers and accounts",
-    "Moves accounts between a hosted relay and an installation: an invitation, the sessions there are, the review of what moves, and the receipt.",
+    "Moves accounts between a hosted relay and an installation, from the invitation to the receipt.",
     ["HostedMigration", "MigrationReviewDetails"],
     [
       ["HostedMigration.api", "HostedMigrationApi", "What the relay can be asked: `sessions`, `create`, `status`, `approve`, `authorizations`, `forget` and `cancel`. Keep the same object between renders, because a new one is asked for its sessions again."],
@@ -2392,7 +2392,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "dither-scene",
     "Dither scene",
     "Artwork",
-    "Optional decorative storm illustration.",
+    "A storm drawn in dots, for the cover of a page or of a print.",
     ["DitherScene"],
     [
       ["variant", '"hero" | "full"', "`hero` comes in from the right of the box and leaves the left calm; `full` covers nearly all of it. Default \"hero\"."],
@@ -2406,7 +2406,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "dither-band",
     "Dither band",
     "Artwork",
-    "An optional narrow storm illustration.",
+    "A narrow band of storm clouds, for one edge of a page or of a card.",
     ["DitherBand"],
     [
       ["seed", "number", "Other clouds with the same look. Default 33."],
@@ -2430,7 +2430,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "grid-guides",
     "Grid guides",
     "Artwork",
-    "Optional dashed columns for an illustration that shows its layout grid.",
+    "Dashed columns, for a drawing that shows the grid it stands on.",
     ["GridGuides"],
     [
       ["columns", "number", "How many columns to draw. Default 12."],
@@ -2443,7 +2443,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "dither-canvas",
     "Dither canvas",
     "Artwork",
-    "The engine under the brand pieces: any brightness field, painted scene or picture, dithered onto a colour ramp.",
+    "Any field, scene or picture, dithered onto a ramp of colours: what the storm is drawn with.",
     ["DitherCanvas"],
     [
       ["ramp", "string[] | { light: string[]; dark: string[] }", "The colours in order, one ramp or one per theme: a brightness of 0 is the first, of 1 the last. A field begins with the surface; a picture goes from dark to light. A stop named \"background\" is the surface behind the canvas (--fui-dither-bg, else --background)."],
@@ -2534,7 +2534,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "multi-select",
     "Multi-select",
     "Forms",
-    "Several values from a list, summed up in the trigger: the placeholder, one name, or the first name and how many more.",
+    "Several values from a list, summed up in one line: the first name and how many more.",
     ["MultiSelect"],
     [
       ["id", "string", "The id of the trigger; its label's is made from it."],
@@ -2571,7 +2571,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "native-radio",
     "Native radio group",
     "Forms",
-    "The browser's own radios in a fieldset with a legend, for forms that must work without JavaScript and for swatch pickers.",
+    "The browser's own radios, for forms that must work without JavaScript and for picking a swatch.",
     ["NativeRadioGroup", "NativeRadio"],
     [
       ["NativeRadioGroup.legend", "ReactNode", "The name of the group. Required."],
@@ -2590,7 +2590,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "field-set",
     "Field set",
     "Forms",
-    "Grouped form fields on a real fieldset: a titled subsection with a hairline above, and fields laid out with one gap.",
+    "A titled part of a form, with its fields in one group on a real fieldset.",
     ["FieldSet", "FieldLegend", "FieldGroup"],
     [
       ["FieldSet.disabled", "boolean", "Turns off every control inside, except those in its legend: put the switch that turns the rest on there."],
@@ -2604,7 +2604,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "toolbar",
     "Toolbar",
     "Controls",
-    "One tab stop for a row of controls: Tab enters and leaves once, the arrows, Home and End move between the buttons.",
+    "A row of controls with one tab stop: Tab enters it once, and the arrows move inside.",
     ["Toolbar", "ToolbarGroup", "ToolbarSeparator", "ToolbarButton"],
     [
       ["Toolbar.aria-label", "string", "Required: the toolbar is announced by its name. ToolbarGroup needs one too."],
@@ -2626,7 +2626,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "disclosure",
     "Disclosure",
     "Layout",
-    "A title that opens what is under it. It is a native details element: it works before any script, and the browser's own search finds what it hides.",
+    "A title that opens what is under it, on the browser's own details: it works before any script.",
     ["Disclosure", "DisclosureSummary", "DisclosurePanel"],
     [
       ["Disclosure.open", "boolean", "Whether it is open. The browser opens and closes it from then on, and `onToggle` tells the host."],
@@ -2636,7 +2636,7 @@ export const uiCatalog: UiCatalogItem[] = [
       ["DisclosureSummary.count", "ReactNode", "What stands after the label, a number or a Badge. It is part of the name: a screen reader says \"Conversation 12\"."],
       ["DisclosureSummary.size", "\"sm\" | \"md\" | \"lg\"", "`md` is a row of 44 px with its chevron at the end, `lg` the title of a section, `sm` a quiet line as wide as its words. Default \"md\"."],
     ],
-    "The panel stays in the page while it is closed, so what was typed in it is kept. Use Accordion for questions and answers between hairlines, and Collapsible for a panel opened from somewhere else.",
+    "The panel stays in the page while it is closed, so what was typed in it is kept and the browser's own search finds it. Use Accordion for questions and answers between hairlines, and Collapsible for a panel opened from somewhere else.",
   ),
   ui(
     "accordion",
@@ -2889,7 +2889,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "item",
     "Item",
     "Lists and tables",
-    "A record as a row: a picture, a title and its detail, readings and controls at the end, and the states open, ticked and unread.",
+    "A record as a row: a picture, a title and its detail, and what can be done with it at the end.",
     ["ItemGroup", "Item", "ItemLink", "ItemMedia", "ItemContent", "ItemTitle", "ItemDescription", "ItemActions", "ItemControl", "ItemCheck", "ItemUnread", "ItemHeader", "ItemFooter", "ItemSeparator"],
     [
       ["ItemGroup.bordered", "boolean", "A hairline above the first row and below the last, for a list that stands on the page rather than in a plate."],
@@ -2982,7 +2982,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "code-panel",
     "Code panel",
     "Text and code",
-    "A code sample with its file name, a copy key, line numbers, highlighted lines, marked names and the lines of a change.",
+    "A sample of code to read or to copy, with its name, its line numbers and what changed.",
     ["CodePanel", "CodeLines", "LanguageIcon", "languageMark"],
     [
       ["code", "string", "The source. Copy puts exactly this on the clipboard, without the removed lines."],
@@ -3056,7 +3056,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "hotkeys",
     "Keyboard shortcuts",
     "Helpers",
-    "The keys of a screen, with one set of guards so a shortcut never fires while someone is typing.",
+    "The shortcuts of a screen, which never fire while someone is typing.",
     ["useHotkeys", "matchHotkey", "parseHotkey", "isTypingTarget", "ariaKeyshortcuts"],
     [
       ["map", "Record<string, handler | binding>", "The hotkeys (\"Enter\", \"Space\", \"1\", \"ArrowLeft\", \"mod+k\", \"shift+?\") and what each does. A binding may take repeat, whenTyping, onControls, inOverlays and preventDefault."],
@@ -3113,7 +3113,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "resolved-tokens",
     "Resolved tokens",
     "Helpers",
-    "Design tokens as plain colours, for a canvas, a chart library or a renderer that cannot read a custom property.",
+    "Design tokens as plain colours, for a canvas or a library that cannot read a custom property.",
     ["useResolvedTokens", "resolveColor", "colorToRgba", "CHART_TOKENS"],
     [
       ["names", "readonly string[]", "Custom properties (`\"--chart-1\"`) or any CSS colour. `CHART_TOKENS` has the six of a series."],
@@ -3128,7 +3128,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "foreign-text",
     "Foreign text",
     "Text and code",
-    "A word or a sentence in another language inside running text: its own direction, its own voice, isolated from the line around it.",
+    "A word or a sentence in another language inside a text, with its own direction and its own voice.",
     ["ForeignText", "Bdi", "dirOf", "scriptDirection", "isolate", "interpolate"],
     [
       ["lang", "string", "The BCP 47 tag of the fragment: a screen reader switches voice and a browser picks the font."],
@@ -3146,7 +3146,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "announcer",
     "Announcer",
     "Helpers",
-    "One place a screen can speak through, without moving focus or covering the page with a message.",
+    "What a screen tells a screen reader when something changes, without moving the focus.",
     ["Announcer", "useAnnounce"],
     [
       ["Announcer.children", "ReactNode", "The screen that speaks through it: every useAnnounce inside."],
@@ -3159,7 +3159,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "element-size",
     "Element size",
     "Helpers",
-    "The size of an element, kept current, for a chart or a layout that has to know how much room it has.",
+    "The size of an element, kept current, for a drawing that must know how much room it has.",
     ["useElementSize", "useMediaQuery", "useIsMobile", "canonicalSize"],
     [
       ["useElementSize(ref?, { measure })", "() => { ref, width, height }", "The content box, on the ref you pass or the one it returns; measure reads another box (clientWidth, a scroll size) and 0 leaves an axis out."],
@@ -3194,7 +3194,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "theme-provider",
     "Theme provider",
     "Helpers",
-    "The theme choice of a page: read before the first paint, kept in step across tabs, and applied to the root or to one part of it.",
+    "The theme a person chose: read before the first paint, and the same in every tab.",
     ["ThemeProvider", "useTheme", "themeInitScript"],
     [
       ["defaultTheme", "ThemePreference", "Used when nothing valid is stored. Default \"system\"."],
@@ -3414,7 +3414,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "marked-text",
     "Marked text",
     "Text and code",
-    "A text with passages marked in place, the notes that explain them, and what changed between two versions.",
+    "A text with passages marked in place and the notes on them, or what changed between two versions.",
     ["MarkedText", "AnnotationList", "TextDiff"],
     [
       ["text", "string", "The text as it was written. Give it its own lang and dir: it keeps the language and the direction of its writer."],
@@ -3439,7 +3439,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "clip-button",
     "Clip button",
     "Media",
-    "A button that plays a clip the host loads, and the line under it when the clip does not come.",
+    "A button that plays a short recording, and says so when it does not come.",
     ["ClipButton", "SpeedToggle", "ClipNote", "useClipPlayer", "ClipError", "clipRetryable"],
     [
       ["ClipButton.clip", "string", "The clip's name: what the loader is asked for."],
@@ -3505,7 +3505,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "live-pill",
     "Live pill",
     "Media",
-    "What a voice is doing, over the page it was called from: one line that is heard, understood or lost.",
+    "What a voice is doing, in one line over the page it was called from.",
     ["LivePill", "LiveText", "SignalMeter", "createSignal"],
     [
       ["LivePill.state", "\"listening\" | \"working\" | \"done\" | \"failed\"", "The bars and the rim follow the voice, a light turns while its words are worked out, they are final, or there are none."],
@@ -3547,7 +3547,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "motion-and-time",
     "Motion and time",
     "Helpers",
-    "Whether the reader asked for less motion, and the one interval behind everything that counts.",
+    "Whether the reader asked for less motion, and one clock for everything that counts.",
     ["prefersReducedMotion", "useReducedMotion", "subscribeTick"],
     [
       ["prefersReducedMotion()", "() => boolean", "What the reader asked for, read where the decision happens in JavaScript: a canvas that paints, a scroll that is smooth, a drawing that animates. It is the same media query the stylesheets answer."],
@@ -3560,7 +3560,7 @@ export const uiCatalog: UiCatalogItem[] = [
     "overlay-tokens",
     "Overlay tokens",
     "Helpers",
-    "The four tokens that paint everything that floats, and the ones that dialogs, notices and the tip of a chart can set for themselves.",
+    "The four tokens that paint everything that floats, and those that one kind can set for itself.",
     [],
     [
       ["--fui-overlay-surface", "color", "The fill of menus, the lists of a select, popovers, hover cards, the navigation menu, the command palette and the tip of a chart. Default --popover."],
@@ -3738,7 +3738,7 @@ export const uiCatalog: UiCatalogItem[] = [
   ),
   ui(
     "sidebar-account",
-    "Sidebar app",
+    "Sidebar account",
     "Navigation",
     "The account row of a sidebar, its search, and the bar of the page beside it.",
     [
