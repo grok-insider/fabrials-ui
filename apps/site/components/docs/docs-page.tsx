@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IntentLink as Link } from "@/components/intent-link";
-import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, PageHeader } from "@fabrials/ui";
 import { DocsToc, DocsTocLinks, type DocsTocItem } from "@/components/docs/docs-toc";
 import { docsNeighbours } from "@/lib/docs-nav";
@@ -40,14 +40,14 @@ export function DocsPage({
           <nav className="docs-pager" aria-label="Previous and next page">
             {previous && (
               <Link href={previous.href} rel="prev">
-                <ArrowLeft aria-hidden />
+                <ChevronLeft aria-hidden />
                 {previous.title}
               </Link>
             )}
             {next && (
               <Link href={next.href} rel="next">
                 {next.title}
-                <ArrowRight aria-hidden />
+                <ChevronRight aria-hidden />
               </Link>
             )}
           </nav>
