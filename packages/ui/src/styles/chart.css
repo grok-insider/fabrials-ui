@@ -337,16 +337,22 @@
   }
   /* A figure is as large as its cell allows, down to the size of the text, and does not break in two. Stat counts how many digits wide it is, and
      a digit of the display face, a little over half an em, sets the size. Every figure counts as eight at least: that covers most
-     of them, so the figures of a row are of one size. A longer one stands on their baseline: its line is as tall as theirs, and an
-     eighth of a line is under the baseline. The line is counted from the size the figure has, so one that a host makes smaller gets
-     no gap over it. */
+     of them, so the figures of a row are of one size. Eight digits set the line, and a longer figure is made smaller inside it: it
+     stands on the baseline of the others, since an eighth of a line is under the baseline. A host that gives the figures a size of
+     its own (a font-size on .fui-stat-value) sets the line, and what does not fit is still made smaller. */
   @container fui-stat (min-width: 0) {
     .fui-stat-value {
-      --fui-figure-line: min(1em * max(var(--fui-figure-digits), 8) / 8, clamp(1rem, calc(100cqi / (8 * 0.56)), var(--fui-text-figure)));
+      --fui-figure-size: min(1em, max(1rem, 100cqi / (max(var(--fui-figure-digits), 8) * 0.56)));
       align-content: end;
-      min-block-size: var(--fui-figure-line);
-      padding-block-end: calc((var(--fui-figure-line) - 1em) / 8);
-      font-size: clamp(1rem, calc(100cqi / (max(var(--fui-figure-digits), 8) * 0.56)), var(--fui-text-figure));
+      min-block-size: 1em;
+      padding-block-end: calc((1em - var(--fui-figure-size)) / 8);
+      font-size: clamp(1rem, 100cqi / (8 * 0.56), var(--fui-text-figure));
+    }
+    .fui-stat-value > bdi {
+      font-size: var(--fui-figure-size);
+    }
+    .fui-stat-value > .fui-stat-unit {
+      font-size: max(var(--fui-figure-size) / 2, var(--fui-text-xs));
     }
   }
   /* Three figures in two columns: the last one takes the row it would leave half empty, as large as the two over it, though its
@@ -356,7 +362,6 @@
       grid-column: 1 / -1;
     }
     .fui-stat-group > :last-child:nth-child(2n + 3) > .fui-stat-value {
-      min-block-size: 0;
       font-size: min(var(--fui-text-figure), (50cqi - var(--fui-space-5)) / (8 * 0.56));
     }
   }

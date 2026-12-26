@@ -301,7 +301,7 @@ test("the key that picks tells its name with the value in it and is on away from
   assert.equal(attribute(usual, "aria-label"), "Reasoning effort: Low");
   assert.equal(attribute(usual, "data-state"), "off");
   assert.match(usual, /class="fui-button fui-select-trigger fui-composer-pill fui-composer-select"/, "a key beside the others, and nothing of a field");
-  assert.match(usual, /class="fui-composer-select-value">Low</);
+  assert.match(usual, /class="fui-composer-select-value" dir="auto">Low</);
   const chosen = renderToStaticMarkup(<ComposerSelect defaultValue="low" label="Reasoning effort" onValueChange={() => {}} options={options} value="high" />);
   assert.equal(attribute(chosen, "data-state"), "on");
   // The host writes the name, and the value still reaches it.
@@ -343,12 +343,17 @@ test("the key of a menu is a named trigger, alone or with words", () => {
 
 test("the composer shines only for its own work, and the stop key says that an answer arrives", () => {
   const composer = (props: Partial<Parameters<typeof ChatComposer>[0]> = {}) => renderToStaticMarkup(<ChatComposer onStop={() => {}} onSubmit={() => {}} value="Hi" {...props} />);
-  const shown = (html: string) => ({ light: /fui-working-light/.test(html), stop: /aria-label="Stop"/.test(html), send: html.match(/type="submit"[^>]*/) !== null });
-  assert.deepEqual(shown(composer()), { light: false, stop: false, send: true });
-  assert.deepEqual(shown(composer({ status: "submitting" })), { light: true, stop: true, send: false });
-  assert.deepEqual(shown(composer({ status: "streaming" })), { light: false, stop: true, send: false });
-  assert.deepEqual(shown(composer({ status: "streaming", queueWhileBusy: true })), { light: false, stop: true, send: true });
-  assert.deepEqual(shown(composer({ status: "streaming", working: true })), { light: true, stop: true, send: false });
+  const shown = (html: string) => ({
+    light: /fui-working-light/.test(html),
+    busy: /^<form aria-busy="true"/.test(html),
+    stop: /aria-label="Stop"/.test(html),
+    send: /type="submit"/.test(html),
+  });
+  assert.deepEqual(shown(composer()), { light: false, busy: false, stop: false, send: true });
+  assert.deepEqual(shown(composer({ status: "submitting" })), { light: true, busy: true, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming" })), { light: false, busy: false, stop: true, send: false });
+  assert.deepEqual(shown(composer({ status: "streaming", queueWhileBusy: true })), { light: false, busy: false, stop: true, send: true });
+  assert.deepEqual(shown(composer({ status: "streaming", working: true })), { light: true, busy: false, stop: true, send: false });
   // With nothing to press, the key that sent says that the message is on its way.
   const alone = composer({ onStop: undefined, status: "submitting" });
   assert.match(alone, /data-slot="spinner"/);
@@ -358,6 +363,12 @@ test("the composer shines only for its own work, and the stop key says that an a
 test("the key of an on-screen keyboard says what Enter does", () => {
   const hint = (submitOnEnter?: boolean) => attribute(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} submitOnEnter={submitOnEnter} />), "enterKeyHint");
   assert.deepEqual([hint(), hint(true), hint(false)], ["send", "send", "enter"]);
+});
+
+test("what is written runs its own way, and an empty field runs as the page does", () => {
+  const direction = (value: string, dir?: string) =>
+    attribute(renderToStaticMarkup(<ChatComposer onSubmit={() => {}} textareaProps={{ dir }} value={value} />), "dir");
+  assert.deepEqual([direction(""), direction("Hi"), direction("Hi", "rtl")], [undefined, "auto", "rtl"]);
 });
 
 test("the read-aloud key is not drawn before it can read, and then says what it does now", () => {
@@ -411,6 +422,11 @@ test("the options read on two lines, and the list is as wide as a model name nee
   assert.equal(declared(ai, ".fui-composer-select-menu")["min-inline-size"], "15rem");
   assert.equal(declared(ai, ".fui-composer-option-text")["flex-direction"], "column");
   assert.equal(declared(ai, ".fui-composer-option-hint").color, "var(--muted-foreground)");
+});
+
+test("why a file failed is read whole, a path or a long word too", () => {
+  const reason = declared(ai, '.fui-attachment[data-status="error"] .fui-attachment-detail');
+  assert.deepEqual([reason["white-space"], reason["overflow-wrap"]], ["normal", "anywhere"]);
 });
 
 test("a narrow composer keeps the mark of a key that picks, by its own width and not the window's", () => {
