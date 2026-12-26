@@ -57,8 +57,8 @@
     margin-block-start: 0.125rem;
     color: var(--fui-danger-ink);
   }
-  /* It holds what it hides for a screen reader (a copy's status): placed against the page, that box would be outside the log that
-     scrolls and would lengthen the page. */
+  /* It holds what it hides for a screen reader (a copy's status), at its start: placed against the page that box would lengthen it, and
+     at the end of the row it would widen the log. */
   .fui-message-actions {
     --fui-message-mark: 0.875rem;
     --fui-message-air: calc((var(--fui-control-height-xs) - var(--fui-message-mark)) / 2);
@@ -70,6 +70,9 @@
     min-block-size: var(--fui-control-height-xs);
     color: var(--muted-foreground);
     transition: opacity var(--fui-duration) var(--fui-ease);
+  }
+  .fui-message-actions > .fui-sr-only {
+    inset-inline-start: 0;
   }
   /* The first mark stands under the first letter. Under a question the keys end the row, the last mark under the edge of the bubble, and
      the time is before them. */
